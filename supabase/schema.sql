@@ -120,6 +120,14 @@ create table if not exists public.feedback_submissions (
   updated_at timestamptz not null default timezone('utc', now())
 );
 
+create table if not exists public.coach_private_week_notes (
+  id uuid primary key default gen_random_uuid(),
+  training_week_id uuid not null unique references public.training_weeks (id) on delete cascade,
+  notes text not null default '',
+  created_at timestamptz not null default timezone('utc', now()),
+  updated_at timestamptz not null default timezone('utc', now())
+);
+
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values (
   'profile-pictures',
@@ -144,6 +152,7 @@ create index if not exists shoes_athlete_id_idx on public.shoes (athlete_id);
 create index if not exists shoes_athlete_last_used_date_idx on public.shoes (athlete_id, last_used_date desc nulls last);
 create index if not exists feedback_submissions_user_id_idx on public.feedback_submissions (user_id);
 create index if not exists feedback_submissions_created_at_idx on public.feedback_submissions (created_at desc);
+create index if not exists coach_private_week_notes_training_week_id_idx on public.coach_private_week_notes (training_week_id);
 
 drop trigger if exists set_profiles_updated_at on public.profiles;
 create trigger set_profiles_updated_at
@@ -173,6 +182,11 @@ for each row execute function public.set_updated_at();
 drop trigger if exists set_feedback_submissions_updated_at on public.feedback_submissions;
 create trigger set_feedback_submissions_updated_at
 before update on public.feedback_submissions
+for each row execute function public.set_updated_at();
+
+drop trigger if exists set_coach_private_week_notes_updated_at on public.coach_private_week_notes;
+create trigger set_coach_private_week_notes_updated_at
+before update on public.coach_private_week_notes
 for each row execute function public.set_updated_at();
 
 create or replace function public.is_admin(check_user_id uuid default auth.uid())
@@ -252,6 +266,7 @@ alter table public.day_plans enable row level security;
 alter table public.week_templates enable row level security;
 alter table public.shoes enable row level security;
 alter table public.feedback_submissions enable row level security;
+alter table public.coach_private_week_notes enable row level security;
 
 drop policy if exists "Profiles can be read by owner or admin" on public.profiles;
 create policy "Profiles can be read by owner or admin"
@@ -358,6 +373,35 @@ with check (public.is_admin());
 drop policy if exists "Week templates can be deleted by admin" on public.week_templates;
 create policy "Week templates can be deleted by admin"
 on public.week_templates
+for delete
+to authenticated
+using (public.is_admin());
+
+drop policy if exists "Private week notes can be read by admin" on public.coach_private_week_notes;
+create policy "Private week notes can be read by admin"
+on public.coach_private_week_notes
+for select
+to authenticated
+using (public.is_admin());
+
+drop policy if exists "Private week notes can be inserted by admin" on public.coach_private_week_notes;
+create policy "Private week notes can be inserted by admin"
+on public.coach_private_week_notes
+for insert
+to authenticated
+with check (public.is_admin());
+
+drop policy if exists "Private week notes can be updated by admin" on public.coach_private_week_notes;
+create policy "Private week notes can be updated by admin"
+on public.coach_private_week_notes
+for update
+to authenticated
+using (public.is_admin())
+with check (public.is_admin());
+
+drop policy if exists "Private week notes can be deleted by admin" on public.coach_private_week_notes;
+create policy "Private week notes can be deleted by admin"
+on public.coach_private_week_notes
 for delete
 to authenticated
 using (public.is_admin());

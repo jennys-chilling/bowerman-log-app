@@ -1,11 +1,13 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import { Save, MessageSquare, CheckCircle, ChevronDown } from "lucide-react";
+import { Save, MessageSquare, CheckCircle, ChevronDown, Lock } from "lucide-react";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { cn } from "@/lib/utils";
 import { usePersistentBoolean } from "@/hooks/usePersistentBoolean";
+import { appClient } from "@/api/client";
 
 const AUTOSAVE_DELAY_MS = 1800;
 
@@ -48,9 +50,11 @@ function ReflectionCard({
   placeholder,
   disabled,
   className,
+  icon: Icon = MessageSquare,
   iconClassName,
   isOpen,
   onOpenChange,
+  subtitle,
 }) {
   const hasText = value.trim().length > 0;
 
@@ -64,11 +68,16 @@ function ReflectionCard({
               className="flex w-full items-center justify-between gap-3 text-left"
               aria-label={isOpen ? `Collapse ${title}` : `Expand ${title}`}
             >
-              <CardTitle className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
-                <MessageSquare className={cn("h-4 w-4", iconClassName)} />
-                {title}
-              </CardTitle>
-              <span className="flex items-center gap-2">
+              <div className="min-w-0">
+                <CardTitle className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
+                  <Icon className={cn("h-4 w-4 shrink-0", iconClassName)} />
+                  {title}
+                </CardTitle>
+                {subtitle ? (
+                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{subtitle}</p>
+                ) : null}
+              </div>
+              <span className="flex shrink-0 items-center gap-2">
                 <span className="rounded-full border border-slate-200 bg-slate-50 px-2 py-1 text-xs font-bold text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300">
                   {hasText ? 'Added' : 'Empty'}
                 </span>
@@ -102,17 +111,26 @@ function ReflectionCard({
 }
 
 export default function WeeklyReflection({ trainingWeek, onSave, isCoach }) {
+  const queryClient = useQueryClient();
   const [reflectionOpen, setReflectionOpen] = usePersistentBoolean('btc.weeklyReflection.athlete.open', true);
   const [feedbackOpen, setFeedbackOpen] = usePersistentBoolean('btc.weeklyReflection.coach.open', true);
+  const [privateNotesOpen, setPrivateNotesOpen] = usePersistentBoolean('btc.weeklyReflection.private.open', true);
   const [reflection, setReflection] = useState('');
   const [feedback, setFeedback] = useState('');
+  const [privateNotes, setPrivateNotes] = useState('');
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [hasUserEdited, setHasUserEdited] = useState(false);
+  const [hasPrivateEdited, setHasPrivateEdited] = useState(false);
   const saveTimer = useRef(null);
+  const privateSaveTimer = useRef(null);
   const editVersionRef = useRef(0);
+  const privateEditVersionRef = useRef(0);
   const hasUserEditedRef = useRef(false);
+  const hasPrivateEditedRef = useRef(false);
   const loadedWeekKeyRef = useRef(null);
+  const loadedPrivateWeekKeyRef = useRef(null);
+  const privateNoteIdRef = useRef(null);
 
   const markEdited = () => {
     editVersionRef.current += 1;
@@ -125,10 +143,49 @@ export default function WeeklyReflection({ trainingWeek, onSave, isCoach }) {
     setHasUserEdited(false);
   };
 
+  const markPrivateEdited = () => {
+    privateEditVersionRef.current += 1;
+    hasPrivateEditedRef.current = true;
+    setHasPrivateEdited(true);
+  };
+
+  const markPrivateClean = () => {
+    hasPrivateEditedRef.current = false;
+    setHasPrivateEdited(false);
+  };
+
   const showSaved = () => {
     setSaved(true);
     setTimeout(() => setSaved(false), 2000);
   };
+
+  const { data: privateNoteRows = [] } = useQuery({
+    queryKey: ['coachPrivateWeekNotes', trainingWeek?.id],
+    queryFn: () => appClient.entities.CoachPrivateWeekNote.filter({
+      training_week_id: trainingWeek.id,
+    }),
+    enabled: Boolean(isCoach && trainingWeek?.id),
+  });
+
+  const savePrivateNotes = useCallback(async (notes) => {
+    if (!trainingWeek?.id) {
+      throw new Error('Training week is required');
+    }
+
+    let savedNote;
+    if (privateNoteIdRef.current) {
+      savedNote = await appClient.entities.CoachPrivateWeekNote.update(privateNoteIdRef.current, { notes });
+    } else {
+      savedNote = await appClient.entities.CoachPrivateWeekNote.create({
+        training_week_id: trainingWeek.id,
+        notes,
+      });
+      privateNoteIdRef.current = savedNote.id;
+    }
+
+    queryClient.invalidateQueries({ queryKey: ['coachPrivateWeekNotes', trainingWeek.id] });
+    return savedNote;
+  }, [queryClient, trainingWeek?.id]);
 
   useEffect(() => {
     const nextWeekKey = trainingWeek?.id || 'none';
@@ -144,6 +201,26 @@ export default function WeeklyReflection({ trainingWeek, onSave, isCoach }) {
     editVersionRef.current = 0;
     markClean();
   }, [trainingWeek?.athlete_reflection, trainingWeek?.coach_feedback, trainingWeek?.id]);
+
+  useEffect(() => {
+    if (!isCoach) {
+      return;
+    }
+
+    const nextWeekKey = trainingWeek?.id || 'none';
+    const isNewWeek = loadedPrivateWeekKeyRef.current !== nextWeekKey;
+    const note = privateNoteRows[0];
+
+    if (hasPrivateEditedRef.current && !isNewWeek) {
+      return;
+    }
+
+    privateNoteIdRef.current = note?.id || null;
+    setPrivateNotes(note?.notes || '');
+    loadedPrivateWeekKeyRef.current = nextWeekKey;
+    privateEditVersionRef.current = 0;
+    markPrivateClean();
+  }, [isCoach, privateNoteRows, trainingWeek?.id]);
 
   useEffect(() => {
     if (!trainingWeek?.id || !hasUserEdited) {
@@ -170,17 +247,53 @@ export default function WeeklyReflection({ trainingWeek, onSave, isCoach }) {
     return () => window.clearTimeout(saveTimer.current);
   }, [feedback, hasUserEdited, isCoach, onSave, reflection, trainingWeek?.id]);
 
+  useEffect(() => {
+    if (!isCoach || !trainingWeek?.id || !hasPrivateEdited) {
+      return undefined;
+    }
+
+    window.clearTimeout(privateSaveTimer.current);
+    privateSaveTimer.current = window.setTimeout(() => {
+      const versionAtSave = privateEditVersionRef.current;
+
+      savePrivateNotes(privateNotes)
+        .then(() => {
+          if (privateEditVersionRef.current === versionAtSave) {
+            markPrivateClean();
+          }
+          showSaved();
+        })
+        .catch(() => {});
+    }, AUTOSAVE_DELAY_MS);
+
+    return () => window.clearTimeout(privateSaveTimer.current);
+  }, [hasPrivateEdited, isCoach, privateNotes, savePrivateNotes, trainingWeek?.id]);
+
   const handleSave = async () => {
     window.clearTimeout(saveTimer.current);
+    window.clearTimeout(privateSaveTimer.current);
     setSaving(true);
     const versionAtSave = editVersionRef.current;
+    const privateVersionAtSave = privateEditVersionRef.current;
 
     try {
-      await onSave(isCoach
-        ? { coach_feedback: feedback }
-        : { athlete_reflection: reflection });
+      const tasks = [
+        onSave(isCoach
+          ? { coach_feedback: feedback }
+          : { athlete_reflection: reflection }),
+      ];
+
+      if (isCoach && hasPrivateEditedRef.current) {
+        tasks.push(savePrivateNotes(privateNotes));
+      }
+
+      await Promise.all(tasks);
+
       if (editVersionRef.current === versionAtSave) {
         markClean();
+      }
+      if (privateEditVersionRef.current === privateVersionAtSave) {
+        markPrivateClean();
       }
       showSaved();
     } finally {
@@ -189,7 +302,7 @@ export default function WeeklyReflection({ trainingWeek, onSave, isCoach }) {
   };
 
   return (
-    <div className="grid items-start gap-4 md:grid-cols-2">
+    <div className={cn("grid items-start gap-4 md:grid-cols-2", isCoach && "lg:grid-cols-3")}>
       <ReflectionCard
         title="Athlete Reflection"
         value={reflection}
@@ -219,8 +332,27 @@ export default function WeeklyReflection({ trainingWeek, onSave, isCoach }) {
         isOpen={feedbackOpen}
         onOpenChange={setFeedbackOpen}
       />
+
+      {isCoach ? (
+        <ReflectionCard
+          title="Private notes"
+          subtitle="Coach-only — not shared with the athlete"
+          value={privateNotes}
+          onChange={(e) => {
+            setPrivateNotes(e.target.value);
+            markPrivateEdited();
+          }}
+          placeholder="Private notes for this week (athlete cannot see these)..."
+          disabled={false}
+          className="btc-role-zone-coach"
+          icon={Lock}
+          iconClassName="btc-stat-icon-deep"
+          isOpen={privateNotesOpen}
+          onOpenChange={setPrivateNotesOpen}
+        />
+      ) : null}
       
-      <div className="flex flex-wrap items-center justify-end gap-3 md:col-span-2">
+      <div className={cn("flex flex-wrap items-center justify-end gap-3 md:col-span-2", isCoach && "lg:col-span-3")}>
         <Button onClick={handleSave} disabled={saving}>
           {saved ? (
             <><CheckCircle className="w-4 h-4 mr-2" /> Saved</>

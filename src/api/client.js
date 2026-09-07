@@ -7,6 +7,7 @@ const ENTITY_TABLES = {
   WeekTemplate: 'week_templates',
   Shoe: 'shoes',
   Feedback: 'feedback_submissions',
+  CoachPrivateWeekNote: 'coach_private_week_notes',
 };
 
 const createAppError = (message, options = {}) => {

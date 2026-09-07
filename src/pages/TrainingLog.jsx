@@ -480,6 +480,29 @@ export default function TrainingLog() {
     return map;
   }, [monthTrainingWeeks]);
 
+  const monthTrainingWeekIds = React.useMemo(
+    () => monthTrainingWeeks.map((week) => week.id).filter(Boolean),
+    [monthTrainingWeeks]
+  );
+
+  const { data: monthPrivateNotes = [] } = useQuery({
+    queryKey: ['coachPrivateWeekNotes', 'month', effectiveAthleteId, format(rangeStart, 'yyyy-MM-dd'), rangeWeeks, monthTrainingWeekIds],
+    queryFn: () => appClient.entities.CoachPrivateWeekNote.filter({
+      training_week_id: monthTrainingWeekIds,
+    }),
+    enabled: Boolean(isCoach && viewMode === 'month' && monthTrainingWeekIds.length > 0),
+  });
+
+  const privateNotesByWeekId = React.useMemo(() => {
+    const map = {};
+    monthPrivateNotes.forEach((note) => {
+      if (note.training_week_id) {
+        map[note.training_week_id] = note;
+      }
+    });
+    return map;
+  }, [monthPrivateNotes]);
+
   // Fetch shoes
   const { data: shoesData = [] } = useQuery({
     queryKey: ['shoes', effectiveAthleteId],
@@ -882,6 +905,60 @@ export default function TrainingLog() {
       throw error;
     }
   };
+
+  const handleSaveMonthCoachFeedback = React.useCallback(async ({ weekStart, trainingWeek, notes }) => {
+    if (!effectiveAthleteId) {
+      throw new Error('Select an athlete before saving feedback.');
+    }
+
+    const weekStartDate = format(weekStart, 'yyyy-MM-dd');
+    const week = trainingWeek?.id
+      ? trainingWeek
+      : await getOrCreateTrainingWeek(effectiveAthleteId, weekStartDate);
+
+    await appClient.entities.TrainingWeek.update(week.id, {
+      coach_feedback: notes,
+    });
+
+    queryClient.invalidateQueries({ queryKey: ['trainingWeek'] });
+    queryClient.invalidateQueries({ queryKey: ['monthTrainingWeeks'] });
+    return week;
+  }, [effectiveAthleteId, queryClient]);
+
+  const handleSaveMonthPrivateNotes = React.useCallback(async ({ weekStart, trainingWeek, privateNote, notes }) => {
+    if (!effectiveAthleteId) {
+      throw new Error('Select an athlete before saving private notes.');
+    }
+
+    const weekStartDate = format(weekStart, 'yyyy-MM-dd');
+    const week = trainingWeek?.id
+      ? trainingWeek
+      : await getOrCreateTrainingWeek(effectiveAthleteId, weekStartDate);
+
+    if (privateNote?.id) {
+      await appClient.entities.CoachPrivateWeekNote.update(privateNote.id, { notes });
+    } else {
+      const existingNotes = await appClient.entities.CoachPrivateWeekNote.filter({
+        training_week_id: week.id,
+      });
+
+      if (existingNotes[0]) {
+        await appClient.entities.CoachPrivateWeekNote.update(existingNotes[0].id, { notes });
+      } else {
+        await appClient.entities.CoachPrivateWeekNote.create({
+          training_week_id: week.id,
+          notes,
+        });
+      }
+    }
+
+    if (!trainingWeek?.id) {
+      queryClient.invalidateQueries({ queryKey: ['monthTrainingWeeks'] });
+      queryClient.invalidateQueries({ queryKey: ['trainingWeek'] });
+    }
+    queryClient.invalidateQueries({ queryKey: ['coachPrivateWeekNotes'] });
+    return week;
+  }, [effectiveAthleteId, queryClient]);
 
   const getOrCreateDayPlan = async (week, date, weekStart) => {
     const dateStr = format(date, 'yyyy-MM-dd');
@@ -1347,6 +1424,10 @@ export default function TrainingLog() {
                 onRangeWeeksChange={setRangeWeeks}
                 allDayPlans={monthDayPlanMap}
                 trainingWeeksByStart={monthTrainingWeekMap}
+                privateNotesByWeekId={privateNotesByWeekId}
+                isCoach={isCoach}
+                onSaveCoachFeedback={handleSaveMonthCoachFeedback}
+                onSavePrivateNotes={handleSaveMonthPrivateNotes}
                 onWeekClick={(weekStart) => {
                   setCurrentWeekStart(weekStart);
                   setViewMode('week');

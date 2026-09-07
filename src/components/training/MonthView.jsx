@@ -2,11 +2,12 @@ import React from 'react';
 import { useDragScroll } from '@/hooks/useDragScroll';
 import { addDays, format, isToday, parseISO, startOfWeek } from 'date-fns';
 import { cn } from '@/lib/utils';
-import { ChevronDown, ChevronLeft, ChevronRight, MessageSquare, Pencil } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight, Lock, MessageSquare, Pencil } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import { usePersistentBoolean } from '@/hooks/usePersistentBoolean';
 import { getRpeColorClasses } from './rpeColors';
 import { getTrainingFactorEntries } from './trainingFactors';
@@ -25,6 +26,7 @@ import {
 
 const MONTH_GRID_TEMPLATE = 'var(--btc-month-grid-template)';
 const MONTH_GRID_MIN_WIDTH = 'var(--btc-month-grid-min-width)';
+const FEEDBACK_AUTOSAVE_DELAY_MS = 1800;
 
 const COMPACT_SESSION_TYPES = {
   'Easy Run': 'Easy',
@@ -295,17 +297,67 @@ function CoachSessionSummary({ label, session }) {
   ));
 }
 
-function FeedbackPanel({ label, value, tone, storageKey }) {
+function FeedbackPanel({
+  label,
+  value,
+  tone,
+  storageKey,
+  defaultOpen = true,
+  editable = false,
+  placeholder,
+  subtitle,
+  icon: Icon = MessageSquare,
+  onSave,
+}) {
   const text = String(value || '').trim();
-  const [isOpen, setIsOpen] = usePersistentBoolean(storageKey, true);
+  const [isOpen, setIsOpen] = usePersistentBoolean(storageKey, defaultOpen);
+  const [draft, setDraft] = React.useState(value || '');
+  const [hasEdited, setHasEdited] = React.useState(false);
+  const hasEditedRef = React.useRef(false);
+  const editVersionRef = React.useRef(0);
+  const loadedValueRef = React.useRef(value || '');
+  const saveTimer = React.useRef(null);
 
-  if (!text) {
+  React.useEffect(() => {
+    if (hasEditedRef.current) {
+      return;
+    }
+
+    const nextValue = value || '';
+    setDraft(nextValue);
+    loadedValueRef.current = nextValue;
+  }, [value]);
+
+  React.useEffect(() => {
+    if (!editable || !hasEdited || !onSave) {
+      return undefined;
+    }
+
+    window.clearTimeout(saveTimer.current);
+    saveTimer.current = window.setTimeout(() => {
+      const versionAtSave = editVersionRef.current;
+      Promise.resolve(onSave(draft))
+        .then(() => {
+          if (editVersionRef.current === versionAtSave) {
+            hasEditedRef.current = false;
+            setHasEdited(false);
+            loadedValueRef.current = draft;
+          }
+        })
+        .catch(() => {});
+    }, FEEDBACK_AUTOSAVE_DELAY_MS);
+
+    return () => window.clearTimeout(saveTimer.current);
+  }, [draft, editable, hasEdited, onSave]);
+
+  if (!editable && !text) {
     return null;
   }
 
   const toneClasses = {
     athlete: 'btc-feedback-card btc-feedback-card-athlete',
     coach: 'btc-feedback-card btc-feedback-card-coach',
+    private: 'btc-feedback-card btc-feedback-card-coach',
   };
 
   return (
@@ -318,11 +370,18 @@ function FeedbackPanel({ label, value, tone, storageKey }) {
         <button
           type="button"
           className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left"
-          aria-label={`${isOpen ? 'Collapse' : 'Expand'} ${label} feedback`}
+          aria-label={`${isOpen ? 'Collapse' : 'Expand'} ${label}`}
         >
-          <span className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wide opacity-80">
-            <MessageSquare className="h-3 w-3" />
-            {label}
+          <span className="min-w-0">
+            <span className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wide opacity-80">
+              <Icon className="h-3 w-3 shrink-0" />
+              {label}
+            </span>
+            {subtitle ? (
+              <span className="mt-0.5 block text-[9px] font-medium normal-case tracking-normal opacity-70">
+                {subtitle}
+              </span>
+            ) : null}
           </span>
           <ChevronDown className={cn(
             'h-3.5 w-3.5 shrink-0 opacity-70 transition-transform',
@@ -331,18 +390,52 @@ function FeedbackPanel({ label, value, tone, storageKey }) {
         </button>
       </CollapsibleTrigger>
       <CollapsibleContent>
-        <div className="max-h-36 overflow-y-auto whitespace-pre-wrap px-3 pb-2 text-[11px] leading-snug sm:text-xs">
-          {text}
-        </div>
+        {editable ? (
+          <div className="px-3 pb-2" onClick={(event) => event.stopPropagation()}>
+            <Textarea
+              value={draft}
+              onChange={(event) => {
+                setDraft(event.target.value);
+                editVersionRef.current += 1;
+                hasEditedRef.current = true;
+                setHasEdited(true);
+              }}
+              placeholder={placeholder}
+              rows={4}
+              className="max-h-36 min-h-[5.5rem] resize-y overflow-y-auto border-slate-200/80 bg-white/80 text-[11px] leading-snug dark:border-slate-700 dark:bg-slate-950/60 sm:text-xs"
+            />
+          </div>
+        ) : (
+          <div className="max-h-36 overflow-y-auto whitespace-pre-wrap px-3 pb-2 text-[11px] leading-snug sm:text-xs">
+            {text}
+          </div>
+        )}
       </CollapsibleContent>
     </Collapsible>
   );
 }
 
-function WeekFeedbackColumn({ trainingWeek, weekStart }) {
-  const athleteReflection = String(trainingWeek?.athlete_reflection || '').trim();
-  const coachFeedback = String(trainingWeek?.coach_feedback || '').trim();
-  const weekKey = trainingWeek?.id || format(weekStart, 'yyyy-MM-dd');
+function WeekFeedbackColumn({
+  trainingWeek,
+  weekStart,
+  isCoach = false,
+  privateNote = null,
+  onSaveCoachFeedback,
+  onSavePrivateNotes,
+}) {
+  const athleteReflection = String(trainingWeek?.athlete_reflection || '');
+  const coachFeedback = String(trainingWeek?.coach_feedback || '');
+  const privateNotes = String(privateNote?.notes || '');
+  const weekKey = format(weekStart, 'yyyy-MM-dd');
+  const hasReadableFeedback = Boolean(coachFeedback.trim() || athleteReflection.trim());
+
+  const handleSaveCoachFeedback = React.useCallback((notes) => (
+    onSaveCoachFeedback?.({ weekStart, trainingWeek, notes })
+  ), [onSaveCoachFeedback, trainingWeek, weekStart]);
+
+  const handleSavePrivateNotes = React.useCallback((notes) => (
+    onSavePrivateNotes?.({ weekStart, trainingWeek, privateNote, notes })
+  ), [onSavePrivateNotes, privateNote, trainingWeek, weekStart]);
 
   return (
     <div className="btc-month-feedback-cell min-h-[220px] min-w-0 border-l border-slate-200 bg-white p-2 dark:border-slate-800 dark:bg-slate-950 sm:min-h-[260px]">
@@ -350,13 +443,16 @@ function WeekFeedbackColumn({ trainingWeek, weekStart }) {
         Feedback
       </div>
 
-      {coachFeedback || athleteReflection ? (
+      {isCoach || hasReadableFeedback ? (
         <div className="flex flex-col gap-2">
           <FeedbackPanel
             label="Coach"
             value={coachFeedback}
             tone="coach"
             storageKey={`btc.monthFeedback.coach.${weekKey}`}
+            editable={isCoach}
+            placeholder="Coach's notes and feedback for the week..."
+            onSave={isCoach ? handleSaveCoachFeedback : undefined}
           />
           <FeedbackPanel
             label="Athlete"
@@ -364,6 +460,20 @@ function WeekFeedbackColumn({ trainingWeek, weekStart }) {
             tone="athlete"
             storageKey={`btc.monthFeedback.athlete.${weekKey}`}
           />
+          {isCoach ? (
+            <FeedbackPanel
+              label="Private notes"
+              value={privateNotes}
+              tone="private"
+              icon={Lock}
+              subtitle="Coach-only — not shared with the athlete"
+              storageKey={`btc.monthFeedback.private.${weekKey}`}
+              defaultOpen={false}
+              editable
+              placeholder="Private notes for this week (athlete cannot see these)..."
+              onSave={handleSavePrivateNotes}
+            />
+          ) : null}
         </div>
       ) : (
         <div className="text-[11px] text-slate-400 dark:text-slate-500">No feedback</div>
@@ -372,7 +482,19 @@ function WeekFeedbackColumn({ trainingWeek, weekStart }) {
   );
 }
 
-function WeekRow({ weekStart, trainingWeek, allDayPlans, onWeekClick, onDayClick, selectedDate, showMonthContext }) {
+function WeekRow({
+  weekStart,
+  trainingWeek,
+  allDayPlans,
+  onWeekClick,
+  onDayClick,
+  selectedDate,
+  showMonthContext,
+  isCoach,
+  privateNote,
+  onSaveCoachFeedback,
+  onSavePrivateNotes,
+}) {
   const days = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
   const weekStats = getWeekStats(days, allDayPlans);
   const goalRange = formatGoalRange(trainingWeek);
@@ -554,7 +676,14 @@ function WeekRow({ weekStart, trainingWeek, allDayPlans, onWeekClick, onDayClick
           Open
         </div>
       </div>
-      <WeekFeedbackColumn trainingWeek={trainingWeek} weekStart={weekStart} />
+      <WeekFeedbackColumn
+        trainingWeek={trainingWeek}
+        weekStart={weekStart}
+        isCoach={isCoach}
+        privateNote={privateNote}
+        onSaveCoachFeedback={onSaveCoachFeedback}
+        onSavePrivateNotes={onSavePrivateNotes}
+      />
     </div>
   );
 }
@@ -566,6 +695,10 @@ export default function MonthView({
   onRangeWeeksChange,
   allDayPlans,
   trainingWeeksByStart = {},
+  privateNotesByWeekId = {},
+  isCoach = false,
+  onSaveCoachFeedback,
+  onSavePrivateNotes,
   onWeekClick,
   onDayClick,
   selectedDate,
@@ -780,6 +913,10 @@ export default function MonthView({
                   onDayClick={onDayClick}
                   selectedDate={selectedDate}
                   showMonthContext={showMonthContext}
+                  isCoach={isCoach}
+                  privateNote={trainingWeek?.id ? privateNotesByWeekId[trainingWeek.id] : null}
+                  onSaveCoachFeedback={onSaveCoachFeedback}
+                  onSavePrivateNotes={onSavePrivateNotes}
                 />
               </React.Fragment>
             );
