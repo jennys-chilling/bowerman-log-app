@@ -34,6 +34,7 @@ import WorkoutTypePicker from '@/components/training/WorkoutTypePicker';
 import { useAuth } from '@/lib/AuthContext';
 import { cn } from '@/lib/utils';
 import { createPageUrl } from '@/utils';
+import { applyCoachWeekToAthletes } from '@/utils/applyCoachWeekToAthletes';
 import { getRpeColorClasses } from '@/components/training/rpeColors';
 import {
   canHaveStrides,
@@ -708,123 +709,22 @@ export default function WeekTemplates() {
   const applyTemplateMutation = useMutation({
     mutationFn: async ({ template, athleteIds, weekStartDate, overwriteExisting }) => {
       const templateDays = normalizeTemplateDays(template.days);
-      const templateGoal = {
-        goal_mileage_min: template.goal_mileage_min ?? null,
-        goal_mileage_max: template.goal_mileage_max ?? null,
-      };
-      const templateCoachFeedback = template.description?.trim() || '';
-      const hasGoal = templateGoal.goal_mileage_min !== null || templateGoal.goal_mileage_max !== null;
-      const hasCoachFeedback = Boolean(templateCoachFeedback);
-      let updatedDays = 0;
-      let updatedWeeks = 0;
-
-      const ensureTargetWeek = async (athleteId) => {
-        const existingWeeks = await appClient.entities.TrainingWeek.filter({
-          athlete_id: athleteId,
-          week_start_date: weekStartDate,
-        });
-
-        const week = existingWeeks[0] || await appClient.entities.TrainingWeek.create({
-          athlete_id: athleteId,
-          week_start_date: weekStartDate,
-          ...templateGoal,
-          ...(hasCoachFeedback ? { coach_feedback: templateCoachFeedback } : {}),
-        });
-
-        if (existingWeeks[0]) {
-          const weekUpdates = {};
-
-          if (
-            hasGoal &&
-            (
-              overwriteExisting ||
-              (
-                (week.goal_mileage_min === null || week.goal_mileage_min === undefined) &&
-                (week.goal_mileage_max === null || week.goal_mileage_max === undefined)
-              )
-            )
-          ) {
-            Object.assign(weekUpdates, templateGoal);
-          }
-
-          if (
-            hasCoachFeedback &&
-            (
-              overwriteExisting ||
-              !week.coach_feedback?.trim()
-            )
-          ) {
-            weekUpdates.coach_feedback = templateCoachFeedback;
-          }
-
-          if (Object.keys(weekUpdates).length > 0) {
-            await appClient.entities.TrainingWeek.update(week.id, weekUpdates);
-            updatedWeeks += 1;
-          }
-        } else if (hasGoal || hasCoachFeedback) {
-          updatedWeeks += 1;
-        }
-
-        const existingDayPlans = await appClient.entities.DayPlan.filter({ training_week_id: week.id });
-        const existingByDate = new Map(existingDayPlans.map((dayPlan) => [dayPlan.date, dayPlan]));
-        const missingDayPlans = DAYS
-          .map((day, index) => ({
-            training_week_id: week.id,
-            date: format(addDays(new Date(`${weekStartDate}T00:00:00`), index), 'yyyy-MM-dd'),
-            day_of_week: day,
-          }))
-          .filter((dayPlan) => !existingByDate.has(dayPlan.date));
-
-        const createdDayPlans = missingDayPlans.length
-          ? await appClient.entities.DayPlan.bulkCreate(missingDayPlans)
-          : [];
-
-        return new Map(
-          [...existingDayPlans, ...createdDayPlans].map((dayPlan) => [dayPlan.date, dayPlan])
-        );
-      };
-
-      for (const athleteId of athleteIds) {
-        const targetByDate = await ensureTargetWeek(athleteId);
-
-        for (const dayIndex of DAYS.keys()) {
-          const date = format(addDays(new Date(`${weekStartDate}T00:00:00`), dayIndex), 'yyyy-MM-dd');
-          const targetDayPlan = targetByDate.get(date);
-          const sourceDay = templateDays[dayIndex];
-
-          if (!targetDayPlan || !sourceDay) continue;
-
-          const data = {};
-          if (overwriteExisting) {
-            data.am_coach = sourceDay.am_coach || {};
-            data.pm_coach = sourceDay.pm_coach || {};
-            data.lift_coach = sourceDay.lift_coach || {};
-          } else {
-            if (hasCoachSessionData(sourceDay.am_coach) && !hasCoachSessionData(targetDayPlan.am_coach)) {
-              data.am_coach = sourceDay.am_coach;
-            }
-            if (hasCoachSessionData(sourceDay.pm_coach) && !hasCoachSessionData(targetDayPlan.pm_coach)) {
-              data.pm_coach = sourceDay.pm_coach;
-            }
-            if (hasCoachLiftData(sourceDay.lift_coach) && !hasCoachLiftData(targetDayPlan.lift_coach)) {
-              data.lift_coach = sourceDay.lift_coach;
-            }
-          }
-
-          if (Object.keys(data).length > 0) {
-            await appClient.entities.DayPlan.update(targetDayPlan.id, data);
-            updatedDays += 1;
-          }
-        }
-      }
-
-      return { athleteCount: athleteIds.length, updatedDays, updatedWeeks };
+      return applyCoachWeekToAthletes({
+        athleteIds,
+        weekStartDate,
+        sourceDays: templateDays,
+        goalMileageMin: template.goal_mileage_min ?? null,
+        goalMileageMax: template.goal_mileage_max ?? null,
+        coachFeedback: template.description?.trim() || '',
+        overwriteExisting,
+      });
     },
     onSuccess: ({ athleteCount, updatedDays, updatedWeeks }) => {
       queryClient.invalidateQueries({ queryKey: ['trainingWeek'] });
       queryClient.invalidateQueries({ queryKey: ['dayPlans'] });
       queryClient.invalidateQueries({ queryKey: ['monthWeeks'] });
       queryClient.invalidateQueries({ queryKey: ['monthDayPlans'] });
+      queryClient.invalidateQueries({ queryKey: ['groupWeek'] });
       setApplyOpen(false);
       toast({
         title: 'Template applied',
@@ -893,6 +793,14 @@ export default function WeekTemplates() {
           title="Bowerman Training Log"
           subtitle="Templates"
           backTo={trainingLogUrl}
+          actions={(
+            <Link to={`${createPageUrl('GroupWeek')}${location.search}`}>
+              <Button className="h-9 rounded-full bg-red-700 px-3 text-sm font-semibold text-white shadow-sm hover:bg-red-800 dark:bg-red-600 dark:hover:bg-red-500 sm:px-4">
+                <Users className="mr-2 h-4 w-4" />
+                Group Week
+              </Button>
+            </Link>
+          )}
           menuItems={[
             {
               key: 'account',

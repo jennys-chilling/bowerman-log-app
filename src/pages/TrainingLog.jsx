@@ -1211,12 +1211,20 @@ export default function TrainingLog() {
                 </>
               )}
               {isCoach && (
-                <Link to={getPageUrlWithLogContext('WeekTemplates')}>
-                  <Button className="h-9 rounded-full bg-red-700 px-3 text-sm font-semibold text-white shadow-sm hover:bg-red-800 dark:bg-red-600 dark:hover:bg-red-500 sm:px-4">
-                    <Layers className="mr-2 h-4 w-4" />
-                    Templates
-                  </Button>
-                </Link>
+                <>
+                  <Link to={getPageUrlWithLogContext('GroupWeek')}>
+                    <Button className="h-9 rounded-full bg-red-700 px-3 text-sm font-semibold text-white shadow-sm hover:bg-red-800 dark:bg-red-600 dark:hover:bg-red-500 sm:px-4">
+                      <Users className="mr-2 h-4 w-4" />
+                      Group Week
+                    </Button>
+                  </Link>
+                  <Link to={getPageUrlWithLogContext('WeekTemplates')}>
+                    <Button className="h-9 rounded-full bg-red-700 px-3 text-sm font-semibold text-white shadow-sm hover:bg-red-800 dark:bg-red-600 dark:hover:bg-red-500 sm:px-4">
+                      <Layers className="mr-2 h-4 w-4" />
+                      Templates
+                    </Button>
+                  </Link>
+                </>
               )}
               <Link to={getPageUrlWithLogContext('Workouts')}>
                 <Button className="h-9 rounded-full bg-red-700 px-3 text-sm font-semibold text-white shadow-sm hover:bg-red-800 dark:bg-red-600 dark:hover:bg-red-500 sm:px-4">
