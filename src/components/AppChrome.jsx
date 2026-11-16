@@ -117,35 +117,44 @@ export function AppHeader({
   actions,
   menuItems = [],
   meta,
+  toolbar,
   className,
 }) {
   return (
-    <header className={cn('btc-page-header mb-4 sm:mb-6', className)}>
-      <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
-        {backTo && (
-          <Link to={backTo} className="shrink-0">
-            <Button variant="ghost" size="icon" className="h-9 w-9 rounded-full">
-              <ArrowLeft className="h-4 w-4" />
-            </Button>
-          </Link>
-        )}
-        <div className="min-w-0">
-          <BrandMark title={title} subtitle={subtitle} compact />
+    <header className={cn('btc-page-header mb-4 sm:mb-6', toolbar && 'btc-page-header-with-toolbar', className)}>
+      <div className="btc-page-header-main">
+        <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+          {backTo && (
+            <Link to={backTo} className="shrink-0">
+              <Button variant="ghost" size="icon" className="h-9 w-9 rounded-full">
+                <ArrowLeft className="h-4 w-4" />
+              </Button>
+            </Link>
+          )}
+          <div className="min-w-0">
+            <BrandMark title={title} subtitle={subtitle} compact />
+          </div>
         </div>
+
+        {(actions || menuItems.length > 0 || meta) && (
+          <div className="flex min-w-0 flex-col gap-2 sm:items-end">
+            {(actions || menuItems.length > 0) && (
+              <div className="btc-header-actions">
+                {actions}
+                <HeaderMenuItems items={menuItems} variant="desktop" />
+                <HeaderMenuItems items={menuItems} variant="mobile" />
+              </div>
+            )}
+            {meta}
+          </div>
+        )}
       </div>
 
-      {(actions || menuItems.length > 0 || meta) && (
-        <div className="flex min-w-0 flex-col gap-2 sm:items-end">
-          {(actions || menuItems.length > 0) && (
-            <div className="btc-header-actions">
-              {actions}
-              <HeaderMenuItems items={menuItems} variant="desktop" />
-              <HeaderMenuItems items={menuItems} variant="mobile" />
-            </div>
-          )}
-          {meta}
+      {toolbar ? (
+        <div className="btc-page-header-toolbar">
+          {toolbar}
         </div>
-      )}
+      ) : null}
     </header>
   );
 }

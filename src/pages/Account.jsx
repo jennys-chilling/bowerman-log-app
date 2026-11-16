@@ -221,7 +221,7 @@ export default function Account() {
           </CardHeader>
           <CardContent className="space-y-6 p-6">
             <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-              <Avatar className="h-24 w-24 border border-red-900/10 shadow-sm dark:border-red-500/20">
+              <Avatar className="h-24 w-24 border border-slate-300 dark:border-slate-700">
                 <AvatarImage src={imageUrl} alt="Profile picture" className="object-cover" />
                 <AvatarFallback className="bg-red-100 text-xl font-bold text-red-800 dark:bg-red-950 dark:text-red-200">
                   {initials}

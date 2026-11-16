@@ -219,10 +219,10 @@ export default function ShoeInventory() {
                 ) : (
                   <div className="grid gap-3 md:grid-cols-2 md:gap-4">
                     {activeShoes.map(shoe => (
-                      <div key={shoe.id} className="rounded-xl border border-slate-300 bg-slate-50 p-3 shadow-sm dark:border-slate-700 dark:bg-slate-900 sm:p-4">
+                      <div key={shoe.id} className="rounded-xl border border-slate-300 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-900 sm:p-4">
                         <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
                           <div className="flex min-w-0 flex-1 items-start gap-3">
-                            <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${shoe.color || 'bg-red-700'} text-white shadow-sm`}>
+                            <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${shoe.color || 'bg-red-700'} text-white`}>
                               <Footprints className="h-5 w-5" />
                             </div>
                             <div className="min-w-0 flex-1">

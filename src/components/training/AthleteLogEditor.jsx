@@ -320,7 +320,7 @@ function ActivityForm({ activity, index, canDelete, onChange, onDelete, toggleSh
                   className={cn(
                     "cursor-pointer border px-2.5 py-1 font-medium transition-colors",
                     selected
-                      ? cn(shoeColor, "border-transparent text-white shadow-sm", shoeColor.includes('bg-white') && "text-slate-900")
+                      ? cn(shoeColor, "border-transparent text-white", shoeColor.includes('bg-white') && "text-slate-900")
                       : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200 dark:hover:bg-slate-900"
                   )}
                   onClick={() => toggleShoe(shoe.id)}
@@ -839,8 +839,8 @@ export default function AthleteLogEditor({
           </TabsContent>
         </Tabs>
 
-        <DialogFooter className="sticky bottom-0 -mx-6 -mb-6 border-t border-slate-200 bg-white/95 px-6 py-3 backdrop-blur dark:border-slate-800 dark:bg-slate-950/95">
-          <div className="mr-auto hidden text-xs text-red-700 dark:text-red-300 sm:block">
+        <DialogFooter className="btc-editor-dialog-footer sm:justify-end">
+          <div className="mr-auto hidden text-xs text-red-700 sm:block">
             {hasShoeSplitMismatch ? 'Fix shoe mileage splits before saving.' : null}
           </div>
           <Button variant="outline" onClick={handleDismiss}>Close</Button>

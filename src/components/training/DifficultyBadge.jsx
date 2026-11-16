@@ -15,7 +15,7 @@ export default function DifficultyBadge({ level, size = 'md', showLabel = true }
   return (
     <div className="flex items-center gap-2">
       <div className={cn(
-        "rounded-full flex items-center justify-center font-bold shadow-sm",
+        "rounded-full flex items-center justify-center font-bold",
         rpeColors.solid,
         sizeClasses[size]
       )}>

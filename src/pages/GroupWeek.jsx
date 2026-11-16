@@ -451,7 +451,7 @@ export default function GroupWeek() {
     return (
       <div className="btc-app-shell min-h-screen text-slate-900 dark:text-slate-100">
         <div className="mx-auto max-w-3xl px-4 py-10">
-          <div className="rounded-xl border border-slate-300 bg-white p-8 text-center shadow-md dark:border-slate-700 dark:bg-slate-950">
+          <div className="rounded-xl border border-slate-300 bg-white p-8 text-center dark:border-slate-700 dark:bg-slate-950">
             <h1 className="text-xl font-semibold">Coach Access Only</h1>
             <div className="mt-5">
               <Link to={trainingLogUrl}>
@@ -474,7 +474,7 @@ export default function GroupWeek() {
           actions={(
             <>
               <Link to={templatesUrl}>
-                <Button className="h-9 rounded-full bg-red-700 px-3 text-sm font-semibold text-white shadow-sm hover:bg-red-800 dark:bg-red-600 dark:hover:bg-red-500 sm:px-4">
+                <Button className="h-9 rounded-full bg-red-700 px-3 text-sm font-semibold text-white hover:bg-red-800 dark:bg-red-600 dark:hover:bg-red-500 sm:px-4">
                   <Layers className="mr-2 h-4 w-4" />
                   Templates
                 </Button>

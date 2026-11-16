@@ -71,7 +71,7 @@ export default function WeeklyTotals({ dayPlans }) {
   const totals = calculateTotals();
 
   const StatCard = ({ icon: Icon, label, value, subValue, color }) => (
-    <div className="rounded-xl border border-slate-300 bg-white p-3 shadow-sm dark:border-slate-700 dark:bg-slate-900 sm:p-4">
+    <div className="rounded-xl border border-slate-300 bg-white p-3 dark:border-slate-700 dark:bg-slate-900 sm:p-4">
       <div className="mb-1 flex items-center gap-1.5 text-slate-500 dark:text-slate-400 sm:gap-2">
         <Icon className={`h-4 w-4 ${color}`} />
         <span className="text-[10px] uppercase tracking-wide sm:text-xs">{label}</span>

@@ -4,52 +4,54 @@
 
 @layer base {
   :root {
-    --btc-red: 354 71.8% 43.1%;
-    --btc-red-deep: 353 70.2% 40.8%;
-    --btc-red-bright: 3 76.2% 49.4%;
-    --btc-orange: 0 90.1% 47.6%;
-    --btc-navy: 0 0% 5%;
-    --btc-pink: 0 38.2% 89.2%;
-    --btc-maroon: 0 92.3% 20.4%;
-    --btc-warm-gray: 0 2.8% 27.8%;
-    --btc-athlete-green: 0 0% 12%;
+    /* Accent: Bowerman red only */
+    --btc-red: 354 72% 43%;
+    --btc-red-deep: 353 70% 36%;
+    --btc-red-bright: 3 72% 48%;
+    --btc-orange: 8 78% 46%;
+    --btc-navy: 222 28% 12%;
+    --btc-pink: 220 14% 94%; /* legacy alias → neutral */
+    --btc-maroon: 354 55% 28%;
+    --btc-warm-gray: 220 10% 38%;
+    --btc-athlete-green: 222 16% 18%;
     --btc-ice: 0 0% 100%;
-    --btc-ink: 0 0% 7%;
-    --btc-cream: 0 38.2% 89.2%;
+    --btc-ink: 222 28% 10%;
+    --btc-cream: 220 14% 96%; /* legacy alias → page neutral */
     --btc-athlete-font: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     --btc-coach-font: "Proxima Nova", "Proximia Nova", "Helvetica Neue", Arial, var(--btc-athlete-font);
-    --background: 0 38.2% 89.2%;
-    --foreground: 0 0% 3.9%;
+    /* Neutrals: slate ladder */
+    --background: 220 14% 96%;
+    --foreground: 222 28% 10%;
     --card: 0 0% 100%;
-    --card-foreground: 0 0% 3.9%;
+    --card-foreground: 222 28% 10%;
     --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 3.9%;
+    --popover-foreground: 222 28% 10%;
     --primary: var(--btc-red);
     --primary-foreground: 0 0% 100%;
-    --secondary: 0 38.2% 89.2%;
-    --secondary-foreground: 0 0% 9%;
-    --muted: 0 38.2% 92%;
-    --muted-foreground: var(--btc-warm-gray);
-    --accent: 0 38.2% 94%;
-    --accent-foreground: 0 0% 9%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 0 17% 78%;
-    --input: 0 17% 78%;
+    --secondary: 220 14% 94%;
+    --secondary-foreground: 222 24% 14%;
+    --muted: 220 12% 93%;
+    --muted-foreground: 220 9% 42%;
+    --accent: 220 12% 94%;
+    --accent-foreground: 222 24% 14%;
+    --destructive: 0 72% 48%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 220 12% 86%;
+    --input: 220 12% 86%;
     --ring: var(--btc-red);
     --chart-1: var(--btc-red);
-    --chart-2: 173 58% 39%;
+    --chart-2: 173 45% 38%;
     --chart-3: var(--btc-ink);
     --chart-4: var(--btc-orange);
-    --chart-5: 0 0% 12%;
+    --chart-5: 222 16% 28%;
     --radius: 0.5rem;
-    --sidebar-background: 0 0% 98%;
-    --sidebar-foreground: 222 10% 26%;
-    --sidebar-primary: 222 24% 10%;
-    --sidebar-primary-foreground: 0 0% 98%;
-    --sidebar-accent: 220 16% 94%;
-    --sidebar-accent-foreground: 222 24% 10%;
-    --sidebar-border: 220 14% 86%;
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 222 16% 24%;
+    --sidebar-primary: 222 28% 12%;
+    --sidebar-primary-foreground: 210 20% 98%;
+    --sidebar-accent: 220 14% 96%;
+    --sidebar-accent-foreground: 222 28% 12%;
+    --sidebar-border: 220 12% 88%;
     --sidebar-ring: var(--btc-red);
     --rpe-1: 126 187 250;
     --rpe-2: 151 234 250;
@@ -64,60 +66,53 @@
   }
 
   .dark {
-    --btc-red: 354 58% 52%;
-    --btc-red-deep: 354 50% 38%;
-    --btc-red-bright: 3 62% 56%;
-    --btc-orange: 6 52% 52%;
-    --btc-navy: 0 0% 8%;
-    --btc-pink: 0 22% 82%;
-    --btc-maroon: 0 40% 30%;
+    /* Same Bowerman red as light mode */
+    --btc-red: 354 72% 43%;
+    --btc-red-deep: 353 70% 36%;
+    --btc-red-bright: 3 72% 48%;
+    --btc-orange: 8 78% 46%;
+    --btc-navy: 0 0% 10%;
+    --btc-pink: 0 0% 90%;
+    --btc-maroon: 354 55% 28%;
     --btc-warm-gray: 0 0% 64%;
-    --btc-athlete-green: 0 0% 86%;
-    --btc-ice: 0 0% 100%;
-    --btc-ink: 0 0% 7%;
-    --btc-cream: 0 0% 92%;
-    --background: 0 0% 7%;
-    --foreground: 0 0% 94%;
+    --btc-athlete-green: 0 0% 88%;
+    --btc-ice: 0 0% 98%;
+    --btc-ink: 0 0% 10%;
+    --btc-cream: 0 0% 90%;
+    /* Neutral charcoal (no blue hue) */
+    --background: 0 0% 9%; /* ~#171717 */
+    --foreground: 0 0% 98%;
     --card: 0 0% 12%;
-    --card-foreground: 0 0% 94%;
-    --popover: 0 0% 11%;
-    --popover-foreground: 0 0% 94%;
+    --card-foreground: 0 0% 98%;
+    --popover: 0 0% 14%;
+    --popover-foreground: 0 0% 98%;
     --primary: var(--btc-red);
     --primary-foreground: 0 0% 100%;
     --secondary: 0 0% 16%;
-    --secondary-foreground: 0 0% 92%;
+    --secondary-foreground: 0 0% 94%;
     --muted: 0 0% 16%;
-    --muted-foreground: 0 0% 72%;
-    --accent: 0 0% 18%;
-    --accent-foreground: 0 0% 94%;
-    --destructive: 0 62.8% 40%;
+    --muted-foreground: 0 0% 64%;
+    --accent: 0 0% 17%;
+    --accent-foreground: 0 0% 98%;
+    --destructive: 0 72% 48%;
     --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 24%;
-    --input: 0 0% 24%;
+    --border: 0 0% 22%;
+    --input: 0 0% 22%;
     --ring: var(--btc-red);
     --chart-1: var(--btc-red);
-    --chart-2: 166 44% 42%;
-    --chart-3: 0 0% 70%;
+    --chart-2: 166 40% 44%;
+    --chart-3: 0 0% 72%;
     --chart-4: var(--btc-orange);
     --chart-5: var(--btc-red-bright);
-    --sidebar-background: 0 0% 11%;
-    --sidebar-foreground: 0 0% 92%;
+    --sidebar-background: 0 0% 10%;
+    --sidebar-foreground: 0 0% 94%;
     --sidebar-primary: var(--btc-red);
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 0 0% 16%;
-    --sidebar-accent-foreground: 0 0% 92%;
-    --sidebar-border: 0 0% 24%;
+    --sidebar-accent: 0 0% 15%;
+    --sidebar-accent-foreground: 0 0% 94%;
+    --sidebar-border: 0 0% 20%;
     --sidebar-ring: var(--btc-red);
-    --rpe-1: 98 148 198;
-    --rpe-2: 92 164 178;
-    --rpe-3: 104 176 118;
-    --rpe-4: 156 178 102;
-    --rpe-5: 188 178 96;
-    --rpe-6: 190 146 92;
-    --rpe-7: 188 118 86;
-    --rpe-8: 182 98 78;
-    --rpe-9: 176 82 72;
-    --rpe-10: 180 74 62;
+    /* RPE: inherit light-mode colors (defined on :root) */
   }
 }
 
@@ -127,13 +122,7 @@
     isolation: isolate;
     min-height: 100vh;
     overflow-x: hidden;
-    background:
-      linear-gradient(180deg, hsl(var(--btc-ice)) 0%, hsl(0 0% 98%) 42%, hsl(var(--btc-pink)) 100%);
-  }
-
-  .dark .btc-app-shell {
-    background:
-      linear-gradient(180deg, hsl(0 0% 7%) 0%, hsl(0 0% 8%) 52%, hsl(0 0% 6%) 100%);
+    background: hsl(var(--background));
   }
 
   .btc-app-shell .btc-app-shell {
@@ -142,56 +131,12 @@
   }
 
   .btc-app-shell .btc-app-shell::before,
-  .btc-app-shell .btc-app-shell::after {
-    display: none;
-  }
-
+  .btc-app-shell .btc-app-shell::after,
   .btc-app-shell::before,
-  .btc-auth-shell::before {
-    content: "";
-    pointer-events: none;
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    background-image:
-      radial-gradient(circle, hsl(var(--btc-red) / 0.09) 0 0.8px, transparent 1.1px),
-      repeating-linear-gradient(132deg, transparent 0 82px, hsl(var(--btc-red) / 0.12) 82px 88px, transparent 88px 178px),
-      repeating-linear-gradient(132deg, transparent 0 148px, hsl(var(--btc-red-bright) / 0.09) 148px 158px, transparent 158px 286px),
-      repeating-linear-gradient(132deg, transparent 0 230px, hsl(var(--btc-red-deep) / 0.08) 230px 244px, transparent 244px 420px);
-    background-position: 0 0, -120px 0, 84px 40px, 220px 16px;
-    background-size: 16px 16px, 620px 420px, 760px 480px, 920px 520px;
-    opacity: 0.32;
-  }
-
-  .dark .btc-app-shell::before,
-  .dark .btc-auth-shell::before {
-    background-image:
-      radial-gradient(circle, hsl(0 0% 100% / 0.022) 0 0.8px, transparent 1.1px),
-      repeating-linear-gradient(132deg, transparent 0 82px, hsl(var(--btc-red) / 0.040) 82px 88px, transparent 88px 178px),
-      repeating-linear-gradient(132deg, transparent 0 148px, hsl(var(--btc-pink) / 0.018) 148px 158px, transparent 158px 286px),
-      repeating-linear-gradient(132deg, transparent 0 230px, hsl(0 0% 100% / 0.018) 230px 244px, transparent 244px 420px);
-    opacity: 0.16;
-  }
-
   .btc-app-shell::after,
+  .btc-auth-shell::before,
   .btc-auth-shell::after {
-    content: "";
-    pointer-events: none;
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    background:
-      linear-gradient(180deg, hsl(0 0% 100% / 0.32), transparent 18rem),
-      linear-gradient(180deg, transparent 0%, hsl(0 0% 0% / 0.045) 100%);
-    opacity: 1;
-  }
-
-  .dark .btc-app-shell::after,
-  .dark .btc-auth-shell::after {
-    background:
-      linear-gradient(180deg, hsl(0 0% 100% / 0.014), transparent 15rem),
-      linear-gradient(180deg, transparent 0%, hsl(0 0% 0% / 0.30) 100%);
-    opacity: 1;
+    display: none;
   }
 
   .btc-auth-shell {
@@ -199,13 +144,7 @@
     isolation: isolate;
     min-height: 100vh;
     overflow: hidden;
-    background:
-      linear-gradient(180deg, hsl(var(--btc-ice)), hsl(0 0% 98%) 52%, hsl(var(--btc-pink)));
-  }
-
-  .dark .btc-auth-shell {
-    background:
-      linear-gradient(180deg, hsl(0 0% 7%), hsl(0 0% 8%) 54%, hsl(0 0% 6%));
+    background: hsl(var(--background));
   }
 
   .btc-app-shell > *,
@@ -215,18 +154,19 @@
   }
 
   .btc-surface {
-    border-color: hsl(var(--border));
-    box-shadow: 0 18px 42px hsl(0 0% 0% / 0.12);
+    border: 1px solid hsl(var(--border));
+    background: hsl(var(--card));
+    box-shadow: none;
   }
 
   .dark .btc-surface {
-    border-color: hsl(var(--border));
-    box-shadow: 0 18px 38px hsl(0 0% 0% / 0.34);
+    border-color: transparent;
+    background: hsl(var(--card));
   }
 
   .btc-stripe {
-    height: 0.25rem;
-    background: linear-gradient(90deg, hsl(var(--btc-red)), hsl(var(--btc-red-bright)), hsl(var(--btc-red-deep)), hsl(var(--btc-navy)));
+    height: 0.2rem;
+    background: hsl(var(--btc-red));
   }
 
   .btc-brand-lockup {
@@ -239,15 +179,17 @@
     width: 3rem;
     height: 3rem;
     border-radius: 9999px;
-    border: 1px solid hsl(0 0% 80%);
-    background: hsl(0 0% 100%);
-    padding: 0.25rem;
-    box-shadow: 0 8px 18px hsl(0 0% 0% / 0.10);
+    border: 1px solid hsl(var(--border));
+    background: #fff;
+    padding: 0.2rem;
+    object-fit: contain;
+    box-shadow: none;
   }
 
   .dark .btc-logo-mark {
-    border-color: hsl(0 0% 72%);
-    background: hsl(0 0% 98%);
+    /* Black line-art logo needs a light plate in dark mode */
+    border-color: hsl(0 0% 70%);
+    background: #fff;
   }
 
   .btc-kit-card {
@@ -264,8 +206,8 @@
     content: "";
     position: absolute;
     inset: auto 0 0;
-    height: 0.35rem;
-    background: linear-gradient(90deg, hsl(var(--btc-red)), hsl(var(--btc-red-bright)), hsl(var(--btc-red-deep)), hsl(0 0% 0%));
+    height: 0.25rem;
+    background: hsl(var(--btc-red));
   }
 
   .btc-rail-card {
@@ -284,16 +226,14 @@
   .btc-page-header,
   .btc-panel {
     border: 1px solid hsl(var(--border));
-    background: hsl(var(--card) / 0.985);
-    box-shadow: 0 12px 28px hsl(0 0% 0% / 0.12);
-    backdrop-filter: blur(8px);
+    background: hsl(var(--card));
+    box-shadow: none;
   }
 
   .dark .btc-page-header,
   .dark .btc-panel {
-    border-color: hsl(0 0% 24%);
-    background: hsl(0 0% 12% / 0.96);
-    box-shadow: 0 16px 30px hsl(0 0% 0% / 0.38);
+    border-color: transparent;
+    background: hsl(var(--card));
   }
 
   .btc-page-header {
@@ -301,11 +241,17 @@
     top: 0.75rem;
     z-index: 30;
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    border-radius: 0.875rem;
-    padding: 0.65rem 0.75rem;
+    flex-direction: column;
+    gap: 0;
+    overflow: hidden;
+    border-radius: 0.625rem;
+    padding: 0;
+    /* Red rail clipped to rounded header via ::before */
+    box-shadow: none;
+  }
+
+  .dark .btc-page-header {
+    background: hsl(0 0% 14%);
   }
 
   .btc-page-header::before {
@@ -313,8 +259,33 @@
     position: absolute;
     inset: 0 auto 0 0;
     width: 0.25rem;
-    border-radius: 0.875rem 0 0 0.875rem;
     background: hsl(var(--btc-red));
+  }
+
+  .btc-page-header-main {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.65rem 0.75rem 0.65rem 1rem;
+  }
+
+  .btc-page-header-with-toolbar .btc-page-header-main {
+    padding-bottom: 0.55rem;
+  }
+
+  .btc-page-header-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    border-top: 1px solid hsl(var(--border));
+    padding: 0.55rem 0.75rem 0.65rem 1rem;
+  }
+
+  .dark .btc-page-header-toolbar {
+    border-top-color: hsl(0 0% 22%);
   }
 
   .btc-header-actions {
@@ -326,7 +297,7 @@
   }
 
   .btc-panel {
-    border-radius: 0.75rem;
+    border-radius: 0.625rem;
   }
 
   .btc-control-bar {
@@ -336,16 +307,24 @@
     justify-content: space-between;
     gap: 0.75rem;
     border: 1px solid hsl(var(--border));
-    border-radius: 0.75rem;
-    background: hsl(var(--card) / 0.985);
+    border-radius: 0.625rem;
+    background: hsl(var(--card));
     padding: 0.75rem;
-    box-shadow: 0 10px 24px hsl(0 0% 0% / 0.10);
+    box-shadow: none;
   }
 
   .dark .btc-control-bar {
-    border-color: hsl(0 0% 24%);
-    background: hsl(0 0% 12% / 0.96);
-    box-shadow: 0 14px 28px hsl(0 0% 0% / 0.34);
+    border-color: transparent;
+    background: hsl(0 0% 14%);
+  }
+
+  /* When nested in the page header, drop the second card chrome */
+  .btc-page-header-toolbar.btc-control-bar,
+  .btc-page-header-toolbar .btc-control-bar {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    padding: 0;
   }
 
   .btc-section-title {
@@ -360,32 +339,35 @@
     --background: 0 0% 100%;
     --card: 0 0% 100%;
     --popover: 0 0% 100%;
-    --muted: 0 0% 96%;
-    --accent: 0 0% 96%;
-    --border: 0 0% 86%;
-    --input: 0 0% 86%;
-    --warm-50: 0 0% 98%;
-    --warm-100: 0 0% 96%;
-    --warm-200: 0 0% 88%;
-    --warm-300: 0 0% 78%;
-    --warm-400: 0 0% 60%;
-    --warm-500: 0 0% 46%;
-    --warm-600: 0 0% 36%;
+    --muted: 220 12% 96%;
+    --accent: 220 12% 96%;
+    --border: 220 12% 88%;
+    --input: 220 12% 88%;
+    --warm-50: 220 14% 98%;
+    --warm-100: 220 12% 96%;
+    --warm-200: 220 10% 90%;
+    --warm-300: 220 9% 80%;
+    --warm-400: 220 9% 60%;
+    --warm-500: 220 9% 46%;
+    --warm-600: 220 10% 36%;
     --warm-700: 0 0% 28%;
     --warm-800: 0 0% 18%;
-    --warm-900: 0 0% 10%;
-    --warm-950: 0 0% 6%;
+    --warm-900: 0 0% 12%;
+    --warm-950: 0 0% 8%;
     background-color: hsl(var(--background));
+    box-shadow: none;
+    /* Sticky footer sits flush; no padded gap underneath */
+    padding-bottom: 0 !important;
   }
 
   .dark .btc-editor-dialog {
-    --background: 0 0% 12%;
-    --card: 0 0% 15%;
-    --popover: 0 0% 14%;
+    --background: 0 0% 14%;
+    --card: 0 0% 16%;
+    --popover: 0 0% 16%;
     --muted: 0 0% 18%;
-    --accent: 0 0% 20%;
-    --border: 0 0% 28%;
-    --input: 0 0% 28%;
+    --accent: 0 0% 18%;
+    --border: 0 0% 24%;
+    --input: 0 0% 24%;
     --warm-50: 0 0% 92%;
     --warm-100: 0 0% 86%;
     --warm-200: 0 0% 78%;
@@ -396,8 +378,26 @@
     --warm-700: 0 0% 28%;
     --warm-800: 0 0% 18%;
     --warm-900: 0 0% 12%;
-    --warm-950: 0 0% 7%;
+    --warm-950: 0 0% 9%;
     background-color: hsl(var(--background));
+  }
+
+  .btc-editor-dialog-footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
+    margin-left: -1.5rem;
+    margin-right: -1.5rem;
+    margin-bottom: 0;
+    border-top: 1px solid hsl(var(--border));
+    background-color: hsl(var(--background));
+    padding: 0.75rem 1.5rem;
+  }
+
+  .btc-editor-dialog-footer.btc-editor-dialog-footer-compact {
+    margin-left: -0.75rem;
+    margin-right: -0.75rem;
+    padding: 0.5rem 0.75rem;
   }
 
   .btc-stat-icon-primary {
@@ -435,11 +435,11 @@
   }
 
   .btc-today-header {
-    background-color: hsl(var(--btc-pink) / 0.72);
+    background-color: hsl(var(--btc-red) / 0.08);
   }
 
   .dark .btc-today-header {
-    background-color: hsl(var(--btc-red-deep) / 0.22);
+    background-color: hsl(var(--btc-red) / 0.14);
   }
 
   .btc-today-text {
@@ -447,62 +447,62 @@
   }
 
   .dark .btc-today-text {
-    color: hsl(var(--btc-pink) / 0.86);
+    color: hsl(var(--btc-red));
   }
 
   .btc-today-pill {
     border: 1px solid hsl(var(--btc-red) / 0.22);
-    background-color: hsl(var(--btc-red) / 0.10);
+    background-color: hsl(var(--btc-red) / 0.08);
     color: hsl(var(--btc-red-deep));
   }
 
   .dark .btc-today-pill {
     border-color: hsl(var(--btc-red) / 0.28);
-    background-color: hsl(var(--btc-red) / 0.10);
-    color: hsl(var(--btc-pink) / 0.88);
+    background-color: hsl(var(--btc-red) / 0.12);
+    color: hsl(var(--btc-red));
   }
 
   .btc-feedback-card {
     border: 1px solid hsl(var(--border));
-    box-shadow: inset 0.25rem 0 0 hsl(var(--btc-warm-gray));
+    box-shadow: inset 0.2rem 0 0 hsl(var(--muted-foreground));
   }
 
   .btc-feedback-card-athlete {
-    border-color: hsl(var(--btc-athlete-green) / 0.26);
-    background-color: hsl(var(--btc-ice) / 0.90);
-    color: hsl(var(--btc-warm-gray));
+    border-color: hsl(var(--border));
+    background-color: hsl(var(--card));
+    color: hsl(var(--muted-foreground));
     font-family: var(--btc-athlete-font);
     letter-spacing: 0;
-    box-shadow: inset 0.25rem 0 0 hsl(var(--btc-athlete-green));
+    box-shadow: inset 0.2rem 0 0 hsl(var(--btc-athlete-green));
   }
 
   .btc-feedback-card-coach {
-    border-color: hsl(var(--btc-warm-gray) / 0.28);
-    background-color: hsl(var(--btc-ice) / 0.82);
-    color: hsl(var(--btc-warm-gray));
+    border-color: hsl(var(--border));
+    background-color: hsl(var(--card));
+    color: hsl(var(--muted-foreground));
     font-family: var(--btc-coach-font);
     font-weight: 400;
     letter-spacing: 0;
-    box-shadow: inset 0.25rem 0 0 hsl(var(--btc-red));
+    box-shadow: inset 0.2rem 0 0 hsl(var(--btc-red));
   }
 
   .dark .btc-feedback-card-athlete {
-    border-color: hsl(var(--btc-athlete-green) / 0.30);
-    background-color: hsl(0 0% 18% / 0.76);
+    border-color: transparent;
+    background-color: hsl(0 0% 16%);
     color: hsl(var(--foreground));
-    box-shadow: inset 0.25rem 0 0 hsl(var(--btc-athlete-green) / 0.74);
+    box-shadow: inset 0.2rem 0 0 hsl(var(--btc-athlete-green) / 0.85);
   }
 
   .dark .btc-feedback-card-coach {
-    border-color: hsl(0 0% 36% / 0.58);
-    background-color: hsl(0 0% 18% / 0.76);
+    border-color: transparent;
+    background-color: hsl(0 0% 16%);
     color: hsl(var(--foreground));
-    box-shadow: inset 0.25rem 0 0 hsl(var(--btc-red) / 0.74);
+    box-shadow: inset 0.2rem 0 0 hsl(var(--btc-red) / 0.85);
   }
 
   .btc-warning-panel {
-    border-color: hsl(var(--btc-red) / 0.24);
-    background-color: hsl(var(--btc-pink) / 0.62);
+    border-color: hsl(var(--btc-red) / 0.28);
+    background-color: hsl(var(--btc-red) / 0.06);
     color: hsl(var(--btc-maroon));
   }
 
@@ -513,14 +513,14 @@
   }
 
   .btc-confirmation-panel {
-    border-color: hsl(var(--btc-warm-gray) / 0.24);
-    background-color: hsl(var(--btc-ice) / 0.84);
-    color: hsl(var(--btc-warm-gray));
+    border-color: hsl(var(--border));
+    background-color: hsl(var(--muted));
+    color: hsl(var(--muted-foreground));
   }
 
   .dark .btc-confirmation-panel {
-    border-color: hsl(0 0% 36% / 0.58);
-    background-color: hsl(0 0% 18% / 0.76);
+    border-color: transparent;
+    background-color: hsl(0 0% 16%);
     color: hsl(var(--foreground));
   }
 
@@ -546,8 +546,8 @@
     align-items: center;
     gap: 0.5rem 0.75rem;
     border: 1px solid hsl(var(--border));
-    border-radius: 9999px;
-    background-color: hsl(var(--card) / 0.88);
+    border-radius: 0.375rem;
+    background-color: hsl(var(--card));
     padding: 0.35rem 0.55rem;
     color: hsl(var(--muted-foreground));
     font-size: 0.75rem;
@@ -555,7 +555,8 @@
   }
 
   .dark .btc-role-legend {
-    background-color: hsl(0 0% 16% / 0.88);
+    border-color: transparent;
+    background-color: hsl(0 0% 16%);
   }
 
   .btc-role-legend-item {
@@ -603,13 +604,14 @@
     min-width: min(100%, 18rem);
     max-width: 100%;
     border: 1px solid hsl(var(--border));
-    border-radius: 9999px;
-    background-color: hsl(var(--card) / 0.88);
+    border-radius: 0.375rem;
+    background-color: hsl(var(--card));
     padding: 0.2rem;
   }
 
   .dark .btc-table-zoom-control {
-    background-color: hsl(0 0% 16% / 0.88);
+    border-color: transparent;
+    background-color: hsl(0 0% 16%);
   }
 
   @media (hover: none), (pointer: coarse) {
@@ -792,7 +794,7 @@
 
   .btc-role-zone-coach {
     border-color: hsl(var(--border));
-    background-color: hsl(var(--btc-red) / 0.05);
+    background-color: hsl(var(--btc-red) / 0.03);
     font-family: var(--btc-coach-font);
     font-weight: 400;
     letter-spacing: 0;
@@ -994,77 +996,28 @@
     color: rgb(var(--rpe-ink));
   }
 
-  .dark .rpe-badge {
-    border-color: hsl(0 0% 100% / 0.28);
-    background-color: hsl(0 0% 6% / 0.82);
-    color: hsl(0 0% 98%);
-  }
-
+  /* Same RPE hues as light; light ink so text stays readable on charcoal */
   .dark .rpe-surface {
-    --rpe-surface-foreground: hsl(0 0% 94%);
-    --rpe-support-background: hsl(0 0% 6% / 0.82);
+    --rpe-surface-foreground: hsl(0 0% 98%);
+    --rpe-support-background: hsl(0 0% 100% / 0.14);
     --rpe-support-border: hsl(0 0% 100% / 0.28);
-    border-color: rgb(var(--rpe-color) / 0.38);
-    background-color: rgb(var(--rpe-color) / 0.22);
     color: var(--rpe-surface-foreground);
-    text-shadow: none;
   }
 
-  .dark :where(.rpe-1, .rpe-2, .rpe-3, .rpe-4, .rpe-5, .rpe-6).rpe-surface {
-    --rpe-surface-foreground: hsl(0 0% 94%);
-    --rpe-support-background: hsl(0 0% 6% / 0.82);
-    --rpe-support-border: hsl(0 0% 100% / 0.28);
-    text-shadow: none;
-  }
-
-  .dark :where(.rpe-7, .rpe-8, .rpe-9, .rpe-10).rpe-surface {
-    --rpe-surface-foreground: hsl(0 0% 96%);
-    --rpe-support-background: hsl(0 0% 6% / 0.82);
-    --rpe-support-border: hsl(0 0% 100% / 0.28);
-    text-shadow: none;
-  }
-
+  .dark .rpe-surface .text-slate-800,
+  .dark .rpe-surface .text-slate-700,
+  .dark .rpe-surface .text-slate-600,
+  .dark .rpe-surface .text-slate-500,
   .dark .rpe-surface .dark\:text-slate-100,
   .dark .rpe-surface .dark\:text-slate-200,
   .dark .rpe-surface .dark\:text-slate-300,
   .dark .rpe-surface .dark\:text-slate-400,
-  .dark .rpe-surface .dark\:text-slate-500,
-  .dark .rpe-surface .text-slate-100,
-  .dark .rpe-surface .text-slate-200,
-  .dark .rpe-surface .text-slate-300,
-  .dark .rpe-surface .text-slate-400,
-  .dark .rpe-surface .text-slate-500 {
+  .dark .rpe-surface .dark\:text-slate-500 {
     color: var(--rpe-surface-foreground);
   }
 
-  .dark .rpe-surface .rpe-badge,
-  .dark .rpe-surface .btc-workout-type-badge {
-    border-color: hsl(0 0% 100% / 0.28);
-    background-color: hsl(0 0% 6% / 0.82);
-    color: hsl(0 0% 98%);
-  }
-
   .dark .rpe-label {
-    color: hsl(var(--muted-foreground));
-  }
-
-  .dark .rpe-track {
-    background-color: hsl(0 0% 27%);
-  }
-
-  .dark .rpe-thumb {
-    border-color: rgb(var(--rpe-color) / 0.56);
-    --tw-ring-color: rgb(var(--rpe-color) / 0.22);
-  }
-
-  .dark .rpe-range {
-    background-color: rgb(var(--rpe-color) / 0.86);
-  }
-
-  .dark .rpe-solid {
-    border: 1px solid rgb(var(--rpe-color) / 0.48);
-    background-color: rgb(var(--rpe-color) / 0.78);
-    color: hsl(0 0% 98%);
+    color: rgb(var(--rpe-ink));
   }
 
   .btc-page-header .btc-brand-lockup {
@@ -1089,9 +1042,16 @@
     .btc-page-header {
       position: relative;
       top: auto;
+    }
+
+    .btc-page-header-main {
       align-items: stretch;
       flex-direction: column;
-      padding: 0.7rem;
+      padding: 0.7rem 0.7rem 0.7rem 1rem;
+    }
+
+    .btc-page-header-toolbar {
+      padding: 0.55rem 0.7rem 0.7rem 1rem;
     }
 
     .btc-header-actions {
@@ -1308,53 +1268,90 @@
   --tw-ring-offset-color: hsl(var(--warm-950)) !important;
 }
 
+/* One Bowerman red across light + dark (Tailwind red-* remaps) */
+.bg-red-700,
+.dark .dark\:bg-red-700,
 .dark .dark\:bg-red-600 {
-  background-color: hsl(var(--btc-red) / 0.92) !important;
+  background-color: hsl(var(--btc-red)) !important;
 }
 
+.hover\:bg-red-800:hover,
+.dark .dark\:hover\:bg-red-800:hover,
 .dark .dark\:hover\:bg-red-500:hover {
-  background-color: hsl(var(--btc-red-bright) / 0.86) !important;
+  background-color: hsl(var(--btc-red-deep)) !important;
 }
 
+.text-red-700,
+.dark .dark\:text-red-700,
 .dark .dark\:text-red-100,
 .dark .dark\:text-red-200,
 .dark .dark\:text-red-300 {
-  color: hsl(var(--btc-pink) / 0.88) !important;
+  color: hsl(var(--btc-red)) !important;
 }
 
 .dark .dark\:ring-red-400 {
-  --tw-ring-color: hsl(var(--btc-red) / 0.42) !important;
+  --tw-ring-color: hsl(var(--btc-red) / 0.5) !important;
 }
 
 .dark .dark\:bg-red-950 {
-  background-color: hsl(var(--btc-red-deep) / 0.16) !important;
+  background-color: hsl(var(--btc-red) / 0.14) !important;
 }
 
 .dark .dark\:bg-red-950\/20 {
-  background-color: hsl(var(--btc-red-deep) / 0.08) !important;
+  background-color: hsl(var(--btc-red) / 0.08) !important;
 }
 
 .dark .dark\:bg-red-950\/30 {
-  background-color: hsl(var(--btc-red-deep) / 0.10) !important;
+  background-color: hsl(var(--btc-red) / 0.10) !important;
 }
 
 .dark .dark\:bg-red-950\/40 {
-  background-color: hsl(var(--btc-red-deep) / 0.12) !important;
+  background-color: hsl(var(--btc-red) / 0.12) !important;
 }
 
 .dark .dark\:bg-red-950\/50 {
-  background-color: hsl(var(--btc-red-deep) / 0.14) !important;
+  background-color: hsl(var(--btc-red) / 0.14) !important;
 }
 
 .dark .dark\:hover\:bg-red-900\/60:hover {
-  background-color: hsl(var(--btc-red-deep) / 0.18) !important;
+  background-color: hsl(var(--btc-red) / 0.18) !important;
 }
 
-.dark .dark\:border-red-500 {
-  border-color: hsl(var(--btc-red) / 0.38) !important;
-}
-
+.dark .dark\:border-red-500,
 .dark .dark\:border-red-900,
 .dark .dark\:border-red-900\/60 {
-  border-color: hsl(var(--btc-red) / 0.28) !important;
+  border-color: hsl(var(--btc-red) / 0.35) !important;
+}
+
+/* Map Tailwind near-blacks to neutral charcoal elevation steps */
+.dark .dark\:bg-slate-950,
+.dark .dark\:bg-slate-950\/90,
+.dark .bg-slate-950 {
+  background-color: hsl(0 0% 9%) !important;
+}
+
+.dark .dark\:bg-slate-900,
+.dark .bg-slate-900 {
+  background-color: hsl(0 0% 12%) !important;
+}
+
+.dark .dark\:bg-slate-800 {
+  background-color: hsl(0 0% 16%) !important;
+}
+
+/* Kill soft drop-shadows app-wide; elevation comes from borders + shade steps */
+@layer utilities {
+  .shadow-sm,
+  .shadow,
+  .shadow-md,
+  .shadow-lg,
+  .shadow-xl,
+  .shadow-2xl {
+    --tw-shadow: 0 0 #0000 !important;
+    --tw-shadow-colored: 0 0 #0000 !important;
+    box-shadow:
+      var(--tw-ring-offset-shadow, 0 0 #0000),
+      var(--tw-ring-shadow, 0 0 #0000),
+      var(--tw-shadow) !important;
+  }
 }

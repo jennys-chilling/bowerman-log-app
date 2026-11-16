@@ -1205,7 +1205,7 @@ export default function TrainingLog() {
                     Log Fields
                   </Button>
                   <Link to={getPageUrlWithLogContext('ShoeInventory')} className="w-full sm:w-auto">
-                    <Button className="h-9 w-full rounded-full bg-red-700 px-3 text-sm font-semibold text-white shadow-sm hover:bg-red-800 dark:bg-red-600 dark:hover:bg-red-500 sm:w-auto sm:px-4">
+                    <Button className="h-9 w-full rounded-full bg-red-700 px-3 text-sm font-semibold text-white hover:bg-red-800 dark:bg-red-600 dark:hover:bg-red-500 sm:w-auto sm:px-4">
                       <Footprints className="mr-2 h-4 w-4" />
                       Shoes
                     </Button>
@@ -1215,13 +1215,13 @@ export default function TrainingLog() {
               {isCoach && (
                 <>
                   <Link to={getPageUrlWithLogContext('GroupWeek')}>
-                    <Button className="h-9 rounded-full bg-red-700 px-3 text-sm font-semibold text-white shadow-sm hover:bg-red-800 dark:bg-red-600 dark:hover:bg-red-500 sm:px-4">
+                    <Button className="h-9 rounded-full bg-red-700 px-3 text-sm font-semibold text-white hover:bg-red-800 dark:bg-red-600 dark:hover:bg-red-500 sm:px-4">
                       <Users className="mr-2 h-4 w-4" />
                       Group Week
                     </Button>
                   </Link>
                   <Link to={getPageUrlWithLogContext('WeekTemplates')}>
-                    <Button className="h-9 rounded-full bg-red-700 px-3 text-sm font-semibold text-white shadow-sm hover:bg-red-800 dark:bg-red-600 dark:hover:bg-red-500 sm:px-4">
+                    <Button className="h-9 rounded-full bg-red-700 px-3 text-sm font-semibold text-white hover:bg-red-800 dark:bg-red-600 dark:hover:bg-red-500 sm:px-4">
                       <Layers className="mr-2 h-4 w-4" />
                       Templates
                     </Button>
@@ -1229,7 +1229,7 @@ export default function TrainingLog() {
                 </>
               )}
               <Link to={getPageUrlWithLogContext('Workouts')}>
-                <Button className="h-9 rounded-full bg-red-700 px-3 text-sm font-semibold text-white shadow-sm hover:bg-red-800 dark:bg-red-600 dark:hover:bg-red-500 sm:px-4">
+                <Button className="h-9 rounded-full bg-red-700 px-3 text-sm font-semibold text-white hover:bg-red-800 dark:bg-red-600 dark:hover:bg-red-500 sm:px-4">
                   <Activity className="mr-2 h-4 w-4" />
                   Workouts
                 </Button>
@@ -1252,6 +1252,60 @@ export default function TrainingLog() {
               onClick: () => logout(),
             },
           ]}
+          toolbar={(
+            <>
+              <div className="flex overflow-hidden rounded-md border border-slate-300 bg-white dark:border-slate-700 dark:bg-slate-950">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className={`h-9 rounded-none px-3 sm:px-4 ${viewMode === 'week' ? 'bg-red-700 text-white hover:bg-red-800' : 'text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-900'}`}
+                  onClick={() => setViewMode('week')}
+                >
+                  <CalendarDays className="w-4 h-4 mr-1.5" /> Week
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className={`h-9 rounded-none px-3 sm:px-4 ${viewMode === 'month' ? 'bg-red-700 text-white hover:bg-red-800' : 'text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-900'}`}
+                  onClick={() => setViewMode('month')}
+                >
+                  <Calendar className="w-4 h-4 mr-1.5" /> Month
+                </Button>
+              </div>
+              <RoleLegend className="sm:mx-auto" />
+              <TableZoomControls
+                value={currentTableZoom}
+                min={TABLE_ZOOM_MIN}
+                max={TABLE_ZOOM_MAX}
+                step={TABLE_ZOOM_STEP}
+                onChange={setCurrentTableZoom}
+                onFit={fitCurrentTableZoom}
+                onReset={resetCurrentTableZoom}
+                className="w-full sm:w-auto"
+              />
+              {isCoach && effectiveAthleteId && (
+                <Button
+                  variant="outline"
+                  className="h-9 border-slate-300 bg-white dark:border-slate-700 dark:bg-slate-950"
+                  onClick={() => setImportDialogOpen(true)}
+                >
+                  <FileSpreadsheet className="mr-2 h-4 w-4" />
+                  Import Sheet
+                </Button>
+              )}
+              {isCoach && viewMode === 'week' && trainingWeek && (
+                <Button
+                  variant="outline"
+                  className="h-9 border-slate-300 bg-white dark:border-slate-700 dark:bg-slate-950"
+                  onClick={() => setCopyDialogOpen(true)}
+                  disabled={loading || copyWeekMutation.isPending}
+                >
+                  <Copy className="mr-2 h-4 w-4" />
+                  Copy Week
+                </Button>
+              )}
+            </>
+          )}
         />
         
         {/* Coach Athlete Selector */}
@@ -1269,7 +1323,7 @@ export default function TrainingLog() {
                       variant="outline"
                       role="combobox"
                       aria-expanded={athleteSelectorOpen}
-                      className="h-10 w-full justify-between border-slate-300 bg-white px-3 text-left font-semibold text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 sm:h-11"
+                      className="h-10 w-full justify-between border-slate-300 bg-white px-3 text-left font-semibold text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 sm:h-11"
                     >
                       <span className="min-w-0 truncate">
                         {selectedAthlete ? getDisplayName(selectedAthlete) : 'Select athlete'}
@@ -1362,60 +1416,6 @@ export default function TrainingLog() {
           </div>
           </PagePanel>
         )}
-        
-        {/* View Toggle + Navigation */}
-        <div className="btc-control-bar mb-4">
-          <div className="flex overflow-hidden rounded-lg border border-slate-300 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-950">
-            <Button
-              variant="ghost"
-              size="sm"
-              className={`h-9 rounded-none px-3 sm:px-4 ${viewMode === 'week' ? 'bg-red-700 text-white hover:bg-red-800' : 'text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-900'}`}
-              onClick={() => setViewMode('week')}
-            >
-              <CalendarDays className="w-4 h-4 mr-1.5" /> Week
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              className={`h-9 rounded-none px-3 sm:px-4 ${viewMode === 'month' ? 'bg-red-700 text-white hover:bg-red-800' : 'text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-900'}`}
-              onClick={() => setViewMode('month')}
-            >
-              <Calendar className="w-4 h-4 mr-1.5" /> Month
-            </Button>
-          </div>
-          <RoleLegend className="sm:mx-auto" />
-          <TableZoomControls
-            value={currentTableZoom}
-            min={TABLE_ZOOM_MIN}
-            max={TABLE_ZOOM_MAX}
-            step={TABLE_ZOOM_STEP}
-            onChange={setCurrentTableZoom}
-            onFit={fitCurrentTableZoom}
-            onReset={resetCurrentTableZoom}
-            className="w-full sm:w-auto"
-          />
-          {isCoach && effectiveAthleteId && (
-            <Button
-              variant="outline"
-              className="h-9 border-slate-300 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-950"
-              onClick={() => setImportDialogOpen(true)}
-            >
-              <FileSpreadsheet className="mr-2 h-4 w-4" />
-              Import Sheet
-            </Button>
-          )}
-          {isCoach && viewMode === 'week' && trainingWeek && (
-            <Button
-              variant="outline"
-              className="h-9 border-slate-300 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-950"
-              onClick={() => setCopyDialogOpen(true)}
-              disabled={loading || copyWeekMutation.isPending}
-            >
-              <Copy className="mr-2 h-4 w-4" />
-              Copy Week
-            </Button>
-          )}
-        </div>
 
         {viewMode === 'week' && (
           <WeekNavigation 
@@ -1426,7 +1426,7 @@ export default function TrainingLog() {
         
         {/* Main Content */}
         {isCoach && !effectiveAthleteId ? (
-          <div className="mt-8 rounded-xl border border-slate-300 bg-white p-12 text-center shadow-md dark:border-slate-700 dark:bg-slate-950">
+          <div className="mt-8 rounded-xl border border-slate-300 bg-white p-12 text-center dark:border-slate-700 dark:bg-slate-950">
             <h3 className="mb-2 text-lg font-medium text-slate-700 dark:text-slate-200">No athlete selected</h3>
             <p className="text-slate-500 dark:text-slate-400">Select an athlete above to view or plan training.</p>
           </div>
@@ -1461,7 +1461,6 @@ export default function TrainingLog() {
                 inlineEditor={isCoach && editorState.coachEditor ? (
                   <CoachPlanEditor
                     variant="panel"
-                    className="shadow-sm"
                     open={editorState.coachEditor}
                     onClose={() => setEditorState((current) => ({ ...current, coachEditor: false }))}
                     dayPlan={editorState.selectedDayPlan}

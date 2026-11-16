@@ -336,16 +336,16 @@ export default function Workouts() {
         </div>
 
         <div className="mb-6 grid gap-3 sm:grid-cols-4">
-          <Card className="border-slate-300 shadow-sm dark:border-slate-700 dark:bg-slate-900">
+          <Card className="border-slate-300 dark:border-slate-700 dark:bg-slate-900">
             <CardContent className="p-4"><div className="text-xs uppercase text-slate-500 dark:text-slate-300">Results</div><div className="text-2xl font-bold">{totals.count}</div></CardContent>
           </Card>
-          <Card className="border-slate-300 shadow-sm dark:border-slate-700 dark:bg-slate-900">
+          <Card className="border-slate-300 dark:border-slate-700 dark:bg-slate-900">
             <CardContent className="p-4"><div className="text-xs uppercase text-slate-500 dark:text-slate-300">Miles</div><div className="text-2xl font-bold">{formatNumber(totals.mileage)}</div></CardContent>
           </Card>
-          <Card className="border-slate-300 shadow-sm dark:border-slate-700 dark:bg-slate-900">
+          <Card className="border-slate-300 dark:border-slate-700 dark:bg-slate-900">
             <CardContent className="p-4"><div className="text-xs uppercase text-slate-500 dark:text-slate-300">Minutes</div><div className="text-2xl font-bold">{formatNumber(totals.minutes)}</div></CardContent>
           </Card>
-          <Card className="border-slate-300 shadow-sm dark:border-slate-700 dark:bg-slate-900">
+          <Card className="border-slate-300 dark:border-slate-700 dark:bg-slate-900">
             <CardContent className="p-4"><div className="text-xs uppercase text-slate-500 dark:text-slate-300">Avg RPE</div><div className="text-2xl font-bold">{totals.avgRpe ? totals.avgRpe.toFixed(1) : '-'}</div></CardContent>
           </Card>
         </div>
@@ -366,7 +366,7 @@ export default function Workouts() {
               const splits = Array.isArray(workout.dayPlan.splits) ? workout.dayPlan.splits.filter((split) => split.distance || split.time || split.rest || split.notes) : [];
 
               return (
-                <Card key={`${workout.dayPlan.id}-${workout.athleteLabel}-${index}`} className="overflow-hidden border-slate-300 shadow-sm dark:border-slate-700 dark:bg-slate-950">
+                <Card key={`${workout.dayPlan.id}-${workout.athleteLabel}-${index}`} className="overflow-hidden border-slate-300 dark:border-slate-700 dark:bg-slate-950">
                   <CardHeader className="border-b border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900">
                     <CardTitle className="flex flex-wrap items-center justify-between gap-3 text-base">
                       <span>{format(new Date(`${workout.dayPlan.date}T00:00:00`), 'EEE, MMM d, yyyy')} · {workout.athleteLabel}</span>

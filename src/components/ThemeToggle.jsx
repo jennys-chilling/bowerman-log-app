@@ -12,7 +12,7 @@ export default function ThemeToggle() {
       type="button"
       variant="outline"
       size="icon"
-      className="h-10 w-10 shrink-0 rounded-full border-red-900/20 bg-white/90 text-red-800 shadow-sm backdrop-blur dark:border-red-500/30 dark:bg-slate-950/90 dark:text-red-200"
+      className="h-10 w-10 shrink-0 rounded-full border-slate-300 bg-white text-slate-800 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
       onClick={() => setTheme(isDark ? 'light' : 'dark')}
       aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
       title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}

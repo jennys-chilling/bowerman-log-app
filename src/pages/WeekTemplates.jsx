@@ -196,7 +196,7 @@ function SessionEditor({ title, icon: Icon, session, onChange, onRemove }) {
   const removeActivity = (index) => updateActivities(visibleActivities.filter((_, activityIndex) => activityIndex !== index));
 
   return (
-    <div className="space-y-2 rounded-lg border border-slate-300 bg-white p-2 shadow-sm dark:border-slate-700 dark:bg-slate-950">
+    <div className="space-y-2 rounded-lg border border-slate-300 bg-white p-2 dark:border-slate-700 dark:bg-slate-950">
       <div className="flex items-center justify-between gap-2 text-sm font-semibold text-slate-700 dark:text-slate-200">
         <span className="flex items-center gap-2">
           <Icon className="h-4 w-4 text-red-700 dark:text-red-300" />
@@ -319,7 +319,7 @@ function LiftEditor({ lift, onChange, onRemove }) {
   };
 
   return (
-    <div className="space-y-2 rounded-lg border border-slate-300 bg-white p-2 shadow-sm dark:border-slate-700 dark:bg-slate-950">
+    <div className="space-y-2 rounded-lg border border-slate-300 bg-white p-2 dark:border-slate-700 dark:bg-slate-950">
       <div className="flex items-center justify-between gap-2 text-sm font-semibold text-slate-700 dark:text-slate-200">
         <span className="flex items-center gap-2">
           <Dumbbell className="h-4 w-4 text-red-700 dark:text-red-300" />
@@ -771,7 +771,7 @@ export default function WeekTemplates() {
     return (
       <div className="btc-app-shell min-h-screen text-slate-900 dark:text-slate-100">
         <div className="mx-auto max-w-3xl px-4 py-10">
-          <div className="rounded-xl border border-slate-300 bg-white p-8 text-center shadow-md dark:border-slate-700 dark:bg-slate-950">
+          <div className="rounded-xl border border-slate-300 bg-white p-8 text-center dark:border-slate-700 dark:bg-slate-950">
             <h1 className="text-xl font-semibold">Coach Access Only</h1>
             <div className="mt-5">
               <Link to={trainingLogUrl}>
@@ -795,7 +795,7 @@ export default function WeekTemplates() {
           backTo={trainingLogUrl}
           actions={(
             <Link to={`${createPageUrl('GroupWeek')}${location.search}`}>
-              <Button className="h-9 rounded-full bg-red-700 px-3 text-sm font-semibold text-white shadow-sm hover:bg-red-800 dark:bg-red-600 dark:hover:bg-red-500 sm:px-4">
+              <Button className="h-9 rounded-full bg-red-700 px-3 text-sm font-semibold text-white hover:bg-red-800 dark:bg-red-600 dark:hover:bg-red-500 sm:px-4">
                 <Users className="mr-2 h-4 w-4" />
                 Group Week
               </Button>

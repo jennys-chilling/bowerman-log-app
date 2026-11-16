@@ -515,10 +515,8 @@ export default function CoachPlanEditor({ open, onClose, dayPlan, date, onSave, 
       </Tabs>
 
       <DialogFooter className={cn(
-        "sticky bottom-0 border-t border-slate-200 bg-white/95 backdrop-blur dark:border-slate-800 dark:bg-slate-950/95",
-        compact
-          ? "-mx-3 -mb-3 px-3 py-2 [&_button]:h-8"
-          : "-mx-6 -mb-6 px-6 py-3"
+        "btc-editor-dialog-footer sm:justify-end",
+        compact && "btc-editor-dialog-footer-compact [&_button]:h-8"
       )}>
         <Button variant="outline" onClick={handleDismiss}>Close</Button>
         <Button onClick={handleSave}>Save Plan</Button>

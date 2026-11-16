@@ -121,7 +121,7 @@ export default function AuthScreen() {
     return (
       <div className="btc-auth-shell px-4 py-10">
         <div className="relative mx-auto max-w-2xl">
-          <Card className="btc-surface shadow-sm">
+          <Card className="btc-surface">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-red-900 dark:text-red-200">
                 <AlertTriangle className="h-5 w-5" />
@@ -152,7 +152,7 @@ export default function AuthScreen() {
   return (
     <div className="btc-auth-shell px-4 py-10 text-slate-900 dark:text-slate-100">
       <div className="relative mx-auto max-w-xl">
-        <Card className="btc-surface overflow-hidden border-slate-200 shadow-sm dark:border-slate-800">
+        <Card className="btc-surface overflow-hidden border-slate-200 dark:border-slate-800">
           <div className="btc-stripe" />
           <CardHeader className="space-y-3">
             <BrandMark title="Bowerman" subtitle="Training Log" />
