@@ -1,9 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { Camera, KeyRound, Loader2, Save, UserCircle } from 'lucide-react';
+import { Camera, FileSpreadsheet, KeyRound, Loader2, Save, UserCircle } from 'lucide-react';
 import { appClient } from '@/api/client';
 import { useAuth } from '@/lib/AuthContext';
 import { AppHeader, AppPage } from '@/components/AppChrome';
+import LegacySheetImportDialog from '@/components/import/LegacySheetImportDialog';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -63,6 +64,7 @@ export default function Account() {
     newPassword: '',
     confirmPassword: '',
   });
+  const [importOpen, setImportOpen] = useState(false);
 
   useEffect(() => {
     setFormData({
@@ -309,6 +311,27 @@ export default function Account() {
           </CardContent>
         </Card>
 
+        {!isSetupMode && (
+          <Card className="btc-panel mt-6 overflow-hidden">
+            <CardHeader className="border-b border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900">
+              <CardTitle className="flex items-center gap-2 text-lg">
+                <FileSpreadsheet className="h-5 w-5 text-red-700 dark:text-red-300" />
+                Import Legacy Log
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4 p-6">
+              <p className="text-sm text-slate-600 dark:text-slate-300">
+                Bring over coach plans, athlete logs, and shoes from the old Bowerman Google Sheets / Excel template.
+                Download the workbook as <span className="font-semibold">.xlsx</span>, choose a date range, then import.
+              </p>
+              <Button type="button" variant="outline" onClick={() => setImportOpen(true)}>
+                <FileSpreadsheet className="mr-2 h-4 w-4" />
+                Import from spreadsheet
+              </Button>
+            </CardContent>
+          </Card>
+        )}
+
         <Card className="btc-panel mt-6 overflow-hidden">
           <CardHeader className="border-b border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900">
             <CardTitle className="flex items-center gap-2 text-lg">
@@ -351,6 +374,13 @@ export default function Account() {
           </CardContent>
         </Card>
       </AppPage>
+
+      <LegacySheetImportDialog
+        open={importOpen}
+        onClose={() => setImportOpen(false)}
+        athleteId={user?.id}
+        athleteName={`${formData.first_name} ${formData.last_name}`.trim() || user?.email}
+      />
     </div>
   );
 }

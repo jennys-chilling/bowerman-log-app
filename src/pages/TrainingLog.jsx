@@ -32,7 +32,8 @@ import {
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Loader2, Users, CalendarDays, Calendar, LogOut, Footprints, UserCircle, Mail, Phone, Copy, Layers, Check, ChevronsUpDown, Activity, Settings } from 'lucide-react';
+import { Loader2, Users, CalendarDays, Calendar, LogOut, Footprints, UserCircle, Mail, Phone, Copy, Layers, Check, ChevronsUpDown, Activity, Settings, FileSpreadsheet } from 'lucide-react';
+import LegacySheetImportDialog from '@/components/import/LegacySheetImportDialog';
 import { Link, useSearchParams } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { toast } from '@/components/ui/use-toast';
@@ -259,6 +260,7 @@ export default function TrainingLog() {
     selectedDayPlan: null,
   });
   const [copyDialogOpen, setCopyDialogOpen] = useState(false);
+  const [importDialogOpen, setImportDialogOpen] = useState(false);
   const [factorSettingsOpen, setFactorSettingsOpen] = useState(false);
   const [factorDraftKeys, setFactorDraftKeys] = useState([]);
   const [tableZooms, setTableZooms] = useState(getInitialTableZooms);
@@ -1392,6 +1394,16 @@ export default function TrainingLog() {
             onReset={resetCurrentTableZoom}
             className="w-full sm:w-auto"
           />
+          {isCoach && effectiveAthleteId && (
+            <Button
+              variant="outline"
+              className="h-9 border-slate-300 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-950"
+              onClick={() => setImportDialogOpen(true)}
+            >
+              <FileSpreadsheet className="mr-2 h-4 w-4" />
+              Import Sheet
+            </Button>
+          )}
           {isCoach && viewMode === 'week' && trainingWeek && (
             <Button
               variant="outline"
@@ -1620,6 +1632,22 @@ export default function TrainingLog() {
           hasSourcePlan={hasSourceCoachPlan}
           isSubmitting={copyWeekMutation.isPending}
           onCopy={(payload) => copyWeekMutation.mutate(payload)}
+        />
+      )}
+
+      {isCoach && (
+        <LegacySheetImportDialog
+          open={importDialogOpen}
+          onClose={() => setImportDialogOpen(false)}
+          athleteId={effectiveAthleteId}
+          athleteName={selectedAthlete ? getDisplayName(selectedAthlete) : ''}
+          onImported={() => {
+            queryClient.invalidateQueries({ queryKey: ['trainingWeek'] });
+            queryClient.invalidateQueries({ queryKey: ['dayPlans'] });
+            queryClient.invalidateQueries({ queryKey: ['monthTrainingWeeks'] });
+            queryClient.invalidateQueries({ queryKey: ['monthDayPlans'] });
+            queryClient.invalidateQueries({ queryKey: ['shoes'] });
+          }}
         />
       )}
     </div>
