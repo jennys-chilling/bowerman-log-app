@@ -4,6 +4,7 @@ import { Camera, FileSpreadsheet, KeyRound, Loader2, Save, UserCircle } from 'lu
 import { appClient } from '@/api/client';
 import { useAuth } from '@/lib/AuthContext';
 import { AppHeader, AppPage } from '@/components/AppChrome';
+import StravaConnectCard from '@/components/integrations/StravaConnectCard';
 import LegacySheetImportDialog from '@/components/import/LegacySheetImportDialog';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -310,6 +311,10 @@ export default function Account() {
             </div>
           </CardContent>
         </Card>
+
+        {!isSetupMode && (
+          <StravaConnectCard athleteId={user?.id} />
+        )}
 
         {!isSetupMode && (
           <Card className="btc-panel mt-6 overflow-hidden">

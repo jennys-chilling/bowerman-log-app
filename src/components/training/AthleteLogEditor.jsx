@@ -62,6 +62,7 @@ const sanitizeLift = (lift = {}) => {
   const normalizedLift = {
     duration_minutes: Number(lift.duration_minutes) || 0,
     lift_type: lift.lift_type || '',
+    ...(lift.external_source ? { external_source: lift.external_source } : {}),
   };
 
   return normalizedLift.duration_minutes > 0 || normalizedLift.lift_type.trim()
@@ -95,8 +96,8 @@ const normalizeActivityShoeMileage = (activity = {}) => {
 
     const evenSplit = Math.floor((mileage / shoes.length) * 10) / 10;
     const shoeMileage = Object.fromEntries(shoes.map((shoeId) => [shoeId, evenSplit]));
-    const remainder = Number((mileage - (evenSplit * shoes.length)).toFixed(1));
-    shoeMileage[shoes[shoes.length - 1]] = Number((shoeMileage[shoes[shoes.length - 1]] + remainder).toFixed(1));
+    const remainder = Number((mileage - (evenSplit * shoes.length)).toFixed(2));
+    shoeMileage[shoes[shoes.length - 1]] = Number((shoeMileage[shoes[shoes.length - 1]] + remainder).toFixed(2));
     return { ...activity, shoe_mileage: shoeMileage };
   }
 
@@ -231,7 +232,14 @@ function ActivityForm({ activity, index, canDelete, onChange, onDelete, toggleSh
   return (
     <div className="space-y-4 rounded-lg border border-slate-200 p-3 dark:border-slate-800">
       <div className="flex items-center justify-between gap-3">
-        <div className="text-sm font-semibold text-slate-700 dark:text-slate-200">Activity {index + 1}</div>
+        <div className="flex items-center gap-2">
+          <div className="text-sm font-semibold text-slate-700 dark:text-slate-200">Activity {index + 1}</div>
+          {activity.external_source?.provider === 'strava' && (
+            <span className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-medium text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400">
+              Imported from Strava
+            </span>
+          )}
+        </div>
         {canDelete && (
           <Button
             type="button"
@@ -448,11 +456,22 @@ function ActivityForm({ activity, index, canDelete, onChange, onDelete, toggleSh
 }
 
 function ActivitiesForm({ activities, onChange, onDeleteActivity, activeShoes }) {
+  const markExternalEdited = (item = {}) => (
+    item.external_source
+      ? { ...item.external_source, user_edited: true }
+      : undefined
+  );
+
   const updateActivity = (index, field, value) => {
     onChange(activities.map((activity, activityIndex) => (
       activityIndex === index
         ? (() => {
-            const nextActivity = { ...activity, [field]: value };
+            const nextExternal = markExternalEdited(activity);
+            const nextActivity = {
+              ...activity,
+              [field]: value,
+              ...(nextExternal ? { external_source: nextExternal } : {}),
+            };
 
             if (field === 'session_type') {
               if (!allowsActivityMileage(value)) {
@@ -493,9 +512,16 @@ function ActivitiesForm({ activities, onChange, onDeleteActivity, activeShoes })
       const mileage = Number(activities[index].mileage) || 0;
       newSplits[shoeId] = newShoes.length === 1 ? mileage : 0;
     }
-    onChange(activities.map((activity, activityIndex) => (
-      activityIndex === index ? { ...activity, shoes: newShoes, shoe_mileage: newSplits } : activity
-    )));
+    onChange(activities.map((activity, activityIndex) => {
+      if (activityIndex !== index) return activity;
+      const nextExternal = markExternalEdited(activity);
+      return {
+        ...activity,
+        shoes: newShoes,
+        shoe_mileage: newSplits,
+        ...(nextExternal ? { external_source: nextExternal } : {}),
+      };
+    }));
   };
 
   const updateShoeMileage = (index, shoeId, mileage) => {
@@ -676,7 +702,19 @@ export default function AthleteLogEditor({
 
   const updateLift = (updates) => {
     markEdited();
-    setFormData((current) => ({ ...current, lift: { ...current.lift, ...updates } }));
+    setFormData((current) => {
+      const nextExternal = current.lift?.external_source
+        ? { ...current.lift.external_source, user_edited: true }
+        : undefined;
+      return {
+        ...current,
+        lift: {
+          ...current.lift,
+          ...updates,
+          ...(nextExternal ? { external_source: nextExternal } : {}),
+        },
+      };
+    });
   };
 
   const updateTrainingFactor = (key, value) => {
@@ -802,7 +840,12 @@ export default function AthleteLogEditor({
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2 font-medium text-slate-700 dark:text-slate-200">
                   <Dumbbell className="h-4 w-4" />
-                  Lift Session
+                  <span>Lift Session</span>
+                  {formData.lift?.external_source?.provider === 'strava' && (
+                    <span className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-medium text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400">
+                      Imported from Strava
+                    </span>
+                  )}
                 </div>
                 {hasLiftData(formData.lift) && (
                   <Button

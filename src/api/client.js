@@ -8,6 +8,8 @@ const ENTITY_TABLES = {
   Shoe: 'shoes',
   Feedback: 'feedback_submissions',
   CoachPrivateWeekNote: 'coach_private_week_notes',
+  DeviceConnection: 'device_connections',
+  ImportedActivity: 'imported_activities',
 };
 
 const createAppError = (message, options = {}) => {

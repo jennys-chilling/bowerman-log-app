@@ -198,11 +198,12 @@ function AthleteActivitySummary({ label, activity, index, total }) {
         )}
       </div>
 
-      {(metricItems.length > 0 || activity.strides) && (
+      {(metricItems.length > 0 || activity.strides || activity.external_source?.provider === 'strava') && (
         <div className="btc-month-entry-text text-[10px] leading-tight opacity-90">
           {[
             ...metricItems,
             activity.strides ? 'Strides' : null,
+            activity.external_source?.provider === 'strava' ? 'Strava' : null,
           ].filter(Boolean).join(' · ')}
         </div>
       )}
@@ -606,7 +607,12 @@ function WeekRow({
                   ))}
                   {hasLift(lift) && (
                     <div className="btc-month-entry btc-month-entry-athlete rounded-md py-1.5 pl-2 pr-2 text-[11px] leading-tight text-slate-600 dark:text-slate-300">
-                      <div className="font-semibold text-slate-800 dark:text-slate-100">Lift</div>
+                      <div className="flex items-baseline justify-between gap-1 font-semibold text-slate-800 dark:text-slate-100">
+                        <span>Lift</span>
+                        {lift.external_source?.provider === 'strava' && (
+                          <span className="text-[9px] font-normal text-slate-400 dark:text-slate-500">Strava</span>
+                        )}
+                      </div>
                       <div className="btc-month-entry-text text-[10px]">
                         {Number(lift.duration_minutes) > 0 && <span>{formatMinutes(lift.duration_minutes)}</span>}
                         {lift.lift_type?.trim() && (

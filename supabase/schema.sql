@@ -128,6 +128,50 @@ create table if not exists public.coach_private_week_notes (
   updated_at timestamptz not null default timezone('utc', now())
 );
 
+create table if not exists public.device_connections (
+  id uuid primary key default gen_random_uuid(),
+  athlete_id uuid not null references public.profiles (id) on delete cascade,
+  provider text not null check (provider in ('strava', 'garmin', 'coros', 'apple_health')),
+  external_athlete_id text not null,
+  external_username text,
+  external_display_name text,
+  scopes text,
+  connected_at timestamptz not null default timezone('utc', now()),
+  last_synced_at timestamptz,
+  last_error text,
+  created_at timestamptz not null default timezone('utc', now()),
+  updated_at timestamptz not null default timezone('utc', now()),
+  unique (athlete_id, provider),
+  unique (provider, external_athlete_id)
+);
+
+create table if not exists public.device_connection_secrets (
+  connection_id uuid primary key references public.device_connections (id) on delete cascade,
+  access_token text not null,
+  refresh_token text not null,
+  expires_at timestamptz not null,
+  updated_at timestamptz not null default timezone('utc', now())
+);
+
+create table if not exists public.imported_activities (
+  id uuid primary key default gen_random_uuid(),
+  athlete_id uuid not null references public.profiles (id) on delete cascade,
+  provider text not null check (provider in ('strava', 'garmin', 'coros', 'apple_health')),
+  external_activity_id text not null,
+  day_plan_id uuid references public.day_plans (id) on delete set null,
+  activity_date date not null,
+  slot text not null check (slot in ('am', 'pm', 'lift')),
+  sport_type text,
+  start_date_local text,
+  duration_minutes integer,
+  mileage numeric,
+  status text not null default 'imported' check (status in ('imported', 'skipped', 'deleted')),
+  raw_summary jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default timezone('utc', now()),
+  updated_at timestamptz not null default timezone('utc', now()),
+  unique (provider, external_activity_id)
+);
+
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values (
   'profile-pictures',
@@ -153,6 +197,10 @@ create index if not exists shoes_athlete_last_used_date_idx on public.shoes (ath
 create index if not exists feedback_submissions_user_id_idx on public.feedback_submissions (user_id);
 create index if not exists feedback_submissions_created_at_idx on public.feedback_submissions (created_at desc);
 create index if not exists coach_private_week_notes_training_week_id_idx on public.coach_private_week_notes (training_week_id);
+create index if not exists device_connections_athlete_id_idx on public.device_connections (athlete_id);
+create index if not exists device_connections_provider_external_idx on public.device_connections (provider, external_athlete_id);
+create index if not exists imported_activities_athlete_date_idx on public.imported_activities (athlete_id, activity_date desc);
+create index if not exists imported_activities_day_plan_id_idx on public.imported_activities (day_plan_id);
 
 drop trigger if exists set_profiles_updated_at on public.profiles;
 create trigger set_profiles_updated_at
@@ -187,6 +235,21 @@ for each row execute function public.set_updated_at();
 drop trigger if exists set_coach_private_week_notes_updated_at on public.coach_private_week_notes;
 create trigger set_coach_private_week_notes_updated_at
 before update on public.coach_private_week_notes
+for each row execute function public.set_updated_at();
+
+drop trigger if exists set_device_connections_updated_at on public.device_connections;
+create trigger set_device_connections_updated_at
+before update on public.device_connections
+for each row execute function public.set_updated_at();
+
+drop trigger if exists set_device_connection_secrets_updated_at on public.device_connection_secrets;
+create trigger set_device_connection_secrets_updated_at
+before update on public.device_connection_secrets
+for each row execute function public.set_updated_at();
+
+drop trigger if exists set_imported_activities_updated_at on public.imported_activities;
+create trigger set_imported_activities_updated_at
+before update on public.imported_activities
 for each row execute function public.set_updated_at();
 
 create or replace function public.is_admin(check_user_id uuid default auth.uid())
@@ -267,6 +330,9 @@ alter table public.week_templates enable row level security;
 alter table public.shoes enable row level security;
 alter table public.feedback_submissions enable row level security;
 alter table public.coach_private_week_notes enable row level security;
+alter table public.device_connections enable row level security;
+alter table public.device_connection_secrets enable row level security;
+alter table public.imported_activities enable row level security;
 
 drop policy if exists "Profiles can be read by owner or admin" on public.profiles;
 create policy "Profiles can be read by owner or admin"
@@ -434,6 +500,27 @@ on public.feedback_submissions
 for delete
 to authenticated
 using (public.is_admin());
+
+drop policy if exists "Device connections can be read by athlete or admin" on public.device_connections;
+create policy "Device connections can be read by athlete or admin"
+on public.device_connections
+for select
+to authenticated
+using (athlete_id = auth.uid() or public.is_admin());
+
+drop policy if exists "Device connections can be deleted by athlete or admin" on public.device_connections;
+create policy "Device connections can be deleted by athlete or admin"
+on public.device_connections
+for delete
+to authenticated
+using (athlete_id = auth.uid() or public.is_admin());
+
+drop policy if exists "Imported activities can be read by athlete or admin" on public.imported_activities;
+create policy "Imported activities can be read by athlete or admin"
+on public.imported_activities
+for select
+to authenticated
+using (athlete_id = auth.uid() or public.is_admin());
 
 drop policy if exists "Profile pictures can be read by authenticated users" on storage.objects;
 create policy "Profile pictures can be read by authenticated users"

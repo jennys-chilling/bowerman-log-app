@@ -93,9 +93,14 @@ export default function DayColumn({ date, dayPlan, onEdit, isCoach, shoes = [] }
               <Icon className="h-3 w-3" />
               {label}
             </span>
-            {activities.length > 1 && (
-              <span className="text-[10px] uppercase tracking-wide text-slate-400 dark:text-slate-500">#{index + 1}</span>
-            )}
+            <span className="flex items-center gap-1.5">
+              {activity.external_source?.provider === 'strava' && (
+                <span className="text-[10px] font-medium text-slate-400 dark:text-slate-500">Strava</span>
+              )}
+              {activities.length > 1 && (
+                <span className="text-[10px] uppercase tracking-wide text-slate-400 dark:text-slate-500">#{index + 1}</span>
+              )}
+            </span>
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5">
@@ -320,9 +325,14 @@ export default function DayColumn({ date, dayPlan, onEdit, isCoach, shoes = [] }
 
           {hasAthleteLift(dayPlan?.lift) && (
             <div className="btc-role-card btc-role-card-athlete rounded-md bg-transparent py-1.5 pl-2 pr-2 sm:py-2">
-              <div className="flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400">
-                <Dumbbell className="h-3 w-3" />
-                Lift
+              <div className="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+                <span className="flex items-center gap-1">
+                  <Dumbbell className="h-3 w-3" />
+                  Lift
+                </span>
+                {dayPlan.lift.external_source?.provider === 'strava' && (
+                  <span className="text-[10px] font-medium text-slate-400 dark:text-slate-500">Strava</span>
+                )}
               </div>
               <div className="text-xs text-slate-700 dark:text-slate-300">
                 {Number(dayPlan.lift.duration_minutes) > 0 && `${dayPlan.lift.duration_minutes} min`}
