@@ -8,6 +8,7 @@ import { BrowserRouter as Router, Navigate, Route, Routes, useLocation } from 'r
 import PageNotFound from './lib/PageNotFound';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import AuthScreen from '@/components/AuthScreen';
+import Support from '@/pages/Support';
 
 const { Pages, Layout, mainPage } = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
@@ -32,6 +33,11 @@ const AuthenticatedApp = () => {
         <div className="w-8 h-8 border-4 border-slate-200 border-t-red-700 rounded-full animate-spin"></div>
       </div>
     );
+  }
+
+  // Public help page (linked from the Strava developer settings); no login required.
+  if (location.pathname.toLowerCase().replace(/\/+$/, '') === '/support') {
+    return <Support />;
   }
 
   if (!isAuthenticated) {
