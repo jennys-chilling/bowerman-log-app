@@ -92,7 +92,11 @@ export default function Support() {
 
               <Topic title="Privacy">
                 Imported Strava data is visible only to you and to your coach inside Bowerman Training Log. It is not
-                sold, shared, or shown to other users.
+                sold, shared, or shown to other users. Read the full{' '}
+                <Link className="font-medium text-red-700 underline dark:text-red-300" to="/Privacy">
+                  Privacy Policy
+                </Link>
+                .
               </Topic>
             </CardContent>
           </Card>

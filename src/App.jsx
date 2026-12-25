@@ -9,6 +9,7 @@ import PageNotFound from './lib/PageNotFound';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import AuthScreen from '@/components/AuthScreen';
 import Support from '@/pages/Support';
+import Privacy from '@/pages/Privacy';
 
 const { Pages, Layout, mainPage } = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
@@ -35,10 +36,10 @@ const AuthenticatedApp = () => {
     );
   }
 
-  // Public help page (linked from the Strava developer settings); no login required.
-  if (location.pathname.toLowerCase().replace(/\/+$/, '') === '/support') {
-    return <Support />;
-  }
+  // Public pages (linked from Strava developer settings); no login required.
+  const publicPath = location.pathname.toLowerCase().replace(/\/+$/, '');
+  if (publicPath === '/support') return <Support />;
+  if (publicPath === '/privacy') return <Privacy />;
 
   if (!isAuthenticated) {
     return <AuthScreen />;
